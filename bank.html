@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Your Bank</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+body{
+  background:#fff;
+  color:#222;
+}
+.header{
+  height:58px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:0 15px;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+  background:white;
+  z-index:5;
+}
+.back{
+  border:0;
+  background:none;
+  font-size:27px;
+  cursor:pointer;
+}
+.header h3{
+  font-size:17px;
+  font-weight:600;
+}
+.search-box{
+  padding:14px 14px 8px;
+}
+.search-box input{
+  width:100%;
+  height:43px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  padding:0 13px;
+  font-size:13px;
+  outline:none;
+}
+.heading{
+  padding:13px 15px;
+  font-size:14px;
+  font-weight:600;
+}
+.bank-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px 8px;
+  padding:12px 10px 25px;
+}
+.bank-item{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  cursor:pointer;
+  padding:5px 2px;
+  border-radius:9px;
+  user-select:none;
+}
+.bank-item:active{
+  background:#f3efff;
+}
+.bank-logo{
+  width:49px;
+  height:49px;
+  border-radius:50%;
+  background:#f3f3f3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:700;
+  color:#333;
+  border:1px solid #eee;
+  overflow:hidden;
+}
+.bank-name{
+  font-size:10px;
+  line-height:14px;
+  margin-top:7px;
+  font-weight:500;
+  overflow-wrap:anywhere;
+}
+.selected{
+  color:#6739bd;
+}
+.selected .bank-logo{
+  border:2px solid #6739bd;
+  background:#f3efff;
+}
+.notice{
+  margin:0 14px 18px;
+  padding:11px;
+  background:#f7f5ff;
+  color:#6540a6;
+  border-radius:8px;
+  font-size:11px;
+  line-height:17px;
+}
+.empty{
+  display:none;
+  text-align:center;
+  color:#888;
+  padding:35px 10px;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <button class="back" onclick="history.back()">‹</button>
+  <h3>Select Your Bank</h3>
+</div>
+
+<div class="search-box">
+  <input
+    type="search"
+    id="search"
+    placeholder="Search Bank"
+    oninput="filterBanks()"
+  >
+</div>
+
+<div class="heading">All Banks</div>
+
+<div class="bank-grid" id="bankGrid"></div>
+
+<div class="empty" id="empty">
+  कोई बैंक नहीं मिला।
+</div>
+
+<div class="notice">
+  बैंक चुनने पर वह आपके Demo App के Check Balance में जुड़ जाएगा।
+  यह वास्तविक बैंक कनेक्शन नहीं है।
+</div>
+
+<script>
+const CONFIG_KEY = "pa_phonepe_config_v2";
+
+/* 40 BANK OPTIONS */
+const bankData = [
+  {name:"SBI",logo:"SBI",color:"#244c91"},
+  {name:"HDFC Bank",logo:"H",color:"#174b91"},
+  {name:"ICICI Bank",logo:"IC",color:"#a52b32"},
+  {name:"Axis Bank",logo:"A",color:"#86264b"},
+  {name:"PNB",logo:"PNB",color:"#a52b32"},
+  {name:"Bank of Baroda",logo:"BOB",color:"#e47720"},
+  {name:"Canara Bank",logo:"C",color:"#087d63"},
+  {name:"Union Bank of India",logo:"U",color:"#e15a27"},
+  {name:"Bank of India",logo:"BOI",color:"#174b83"},
+  {name:"Indian Bank",logo:"IB",color:"#a52d36"},
+  {name:"Kotak Mahindra Bank",logo:"K",color:"#c51f35"},
+  {name:"IDBI Bank",logo:"IDBI",color:"#c52c42"},
+  {name:"IndusInd Bank",logo:"I",color:"#9a2740"},
+  {name:"YES BANK",logo:"YES",color:"#17618d"},
+  {name:"Central Bank of India",logo:"CBI",color:"#2164a2"},
+  {name:"Indian Overseas Bank",logo:"IOB",color:"#174b91"},
+  {name:"UCO Bank",logo:"UCO",color:"#a82d39"},
+  {name:"Bank of Maharashtra",logo:"BOM",color:"#9d2735"},
+  {name:"AU Small Finance Bank",logo:"AU",color:"#ed6c22"},
+  {name:"IPPB",logo:"IPPB",color:"#d92d36"},
+
+  {name:"Federal Bank",logo:"F",color:"#174e8c"},
+  {name:"South Indian Bank",logo:"SIB",color:"#a52b32"},
+  {name:"Karnataka Bank",logo:"KBL",color:"#a82d32"},
+  {name:"Karur Vysya Bank",logo:"KVB",color:"#a52b32"},
+  {name:"City Union Bank",logo:"CUB",color:"#194b87"},
+  {name:"Bandhan Bank",logo:"B",color:"#a42c3d"},
+  {name:"RBL Bank",logo:"RBL",color:"#a42d37"},
+  {name:"IDFC FIRST Bank",logo:"IDFC",color:"#a42b35"},
+  {name:"DCB Bank",logo:"DCB",color:"#a52b32"},
+  {name:"J&K Bank",logo:"JKB",color:"#22649b"},
+
+  {name:"AU Bank",logo:"AU",color:"#ed6c22"},
+  {name:"Equitas Small Finance Bank",logo:"E",color:"#b52d37"},
+  {name:"Ujjivan Small Finance Bank",logo:"U",color:"#b52d37"},
+  {name:"ESAF Small Finance Bank",logo:"ESAF",color:"#267d68"},
+  {name:"Jana Small Finance Bank",logo:"JANA",color:"#17618d"},
+  {name:"Suryoday Small Finance Bank",logo:"S",color:"#a52b32"},
+  {name:"Fincare Small Finance Bank",logo:"F",color:"#287b67"},
+  {name:"North East Small Finance Bank",logo:"NESF",color:"#21619b"},
+  {name:"NSDL Payments Bank",logo:"NSDL",color:"#24528c"},
+  {name:"Airtel Payments Bank",logo:"A",color:"#e02d32"}
+];
+
+function getConfig(){
+  try{
+    return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {};
+  }catch(e){
+    return {};
+  }
+}
+
+function saveConfig(config){
+  try{
+    localStorage.setItem(CONFIG_KEY,JSON.stringify(config));
+    return true;
+  }catch(e){
+    alert("Storage भर गया है या सेव नहीं हो पाया।");
+    return false;
+  }
+}
+
+function getSelectedBanks(){
+  const config = getConfig();
+  const settings = config.checkBalance || {};
+
+  if(Array.isArray(settings.banks)){
+    return settings.banks;
+  }
+  if(Array.isArray(config.banks)){
+    return config.banks;
+  }
+  return [];
+}
+
+function selectBank(bank){
+  const config = getConfig();
+
+  if(!config.checkBalance){
+    config.checkBalance = {};
+  }
+
+  if(!Array.isArray(config.checkBalance.banks)){
+    config.checkBalance.banks =
+      Array.isArray(config.banks) ? config.banks : [];
+  }
+
+  const alreadyAdded = config.checkBalance.banks.some(item=>
+    (item.name || item.bankName || "").toLowerCase() ===
+    bank.name.toLowerCase()
+  );
+
+  if(alreadyAdded){
+    alert(bank.name + " पहले से Check Balance में जुड़ा हुआ है।");
+    return;
+  }
+
+  config.checkBalance.banks.push({
+    name:bank.name,
+    icon:bank.logo,
+    image:"",
+    last4:"0000",
+    balance:0
+  });
+
+  if(saveConfig(config)){
+    alert(bank.name + " आपके Check Balance में जुड़ गया!");
+    renderBanks();
+  }
+}
+
+function renderBanks(list){
+  const grid = document.getElementById("bankGrid");
+  const empty = document.getElementById("empty");
+  const selected = getSelectedBanks();
+
+  grid.innerHTML = "";
+
+  if(list.length === 0){
+    empty.style.display = "block";
+    return;
+  }
+
+  empty.style.display = "none";
+
+  list.forEach(bank=>{
+    const isSelected = selected.some(item=>
+      (item.name || item.bankName || "").toLowerCase() ===
+      bank.name.toLowerCase()
+    );
+
+    const item = document.createElement("div");
+    item.className = "bank-item" + (isSelected ? " selected" : "");
+
+    const logo = document.createElement("div");
+    logo.className = "bank-logo";
+    logo.textContent = bank.logo;
+    logo.style.color = bank.color;
+
+    const name = document.createElement("div");
+    name.className = "bank-name";
+    name.textContent = bank.name;
+
+    item.append(logo,name);
+
+    if(isSelected){
+      name.textContent = bank.name + " ✓";
+    }
+
+    item.onclick = ()=>selectBank(bank);
+
+    grid.appendChild(item);
+  });
+}
+
+function filterBanks(){
+  const query = document.getElementById("search")
+    .value.toLowerCase().trim();
+
+  const filtered = bankData.filter(bank=>
+    bank.name.toLowerCase().includes(query)
+  );
+
+  renderBanks(filtered);
+}
+
+renderBanks(bankData);
+</script>
+
+</body>
+</html>

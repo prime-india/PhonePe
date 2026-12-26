@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Balance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f8;font-family:Arial,sans-serif;color:#24212a}
+.header{height:58px;background:#fff;display:flex;align-items:center;padding:0 17px;gap:17px;box-shadow:0 2px 8px #00000009;position:sticky;top:0;z-index:3}
+.back{font-size:29px;cursor:pointer}
+.header-title{font-size:18px;font-weight:700;flex:1}
+.help{font-size:21px;color:#673ab7}
+.page{padding:13px}
+.top-banner{height:83px;border-radius:12px;background:linear-gradient(110deg,#54209b,#8752c7);color:white;padding:17px;margin-bottom:19px;overflow:hidden}
+.top-title{font-weight:bold;font-size:16px}
+.top-sub{font-size:12px;margin-top:7px}
+.section-title{font-weight:bold;font-size:16px;margin:17px 0 10px}
+.bank-card,.wallet-card{background:white;border-radius:12px;padding:13px;display:flex;align-items:center;gap:13px;margin-bottom:9px;min-height:68px;box-shadow:0 2px 7px #00000005;user-select:none}
+.bank-logo{height:43px;width:43px;border-radius:50%;background:#f1eafa;display:flex;align-items:center;justify-content:center;color:#642aa1;font-size:13px;font-weight:bold;overflow:hidden;flex-shrink:0}
+.bank-logo img{width:100%;height:100%;object-fit:contain}
+.bank-info{flex:1}
+.bank-name{font-size:14px;font-weight:bold}
+.bank-number{font-size:12px;color:#888;margin-top:5px}
+.arrow{font-size:21px;color:#999}
+.wallet-icon{width:43px;height:43px;border-radius:50%;background:#f3edfa;display:flex;align-items:center;justify-content:center;color:#673ab7;font-size:21px}
+.wallet-text{font-size:14px;font-weight:bold;flex:1}
+.add-method{display:flex;align-items:center;gap:10px;padding:15px;background:#fff;border-radius:12px;color:#673ab7;font-weight:bold;font-size:14px;margin-top:14px;cursor:pointer}
+.add-plus{font-size:24px}
+.bottom-banner{aspect-ratio:16/11;width:100%;margin-top:15px;border-radius:12px;overflow:hidden;background:#e9e1f4}
+.bottom-banner img{width:100%;height:100%;object-fit:cover}
+.empty{text-align:center;padding:22px;color:#888;background:white;border-radius:10px;font-size:13px}
+
+/* Popup */
+.overlay{position:fixed;inset:0;background:#17102088;z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{width:100%;max-width:360px;background:#fff;border-radius:21px;padding:23px 20px;text-align:center;box-shadow:0 15px 50px #0003;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.93) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h3{font-size:19px;margin:10px 0 7px}
+.modal-desc{font-size:13px;color:#888;line-height:1.5;margin:0}
+.round-icon{height:58px;width:58px;border-radius:50%;background:#f1eafa;color:#673ab7;display:flex;align-items:center;justify-content:center;font-size:27px;margin:0 auto 12px}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
+.pin-dot{width:12px;height:12px;border:1.5px solid #7440ad;border-radius:50%}
+.pin-dot.filled{background:#7440ad}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.key{height:49px;border:0;border-radius:11px;background:#f5f2f8;font-size:20px;color:#30283a;cursor:pointer}
+.key:active{background:#e7d9f5}
+.key.special{color:#673ab7;font-weight:bold}
+.action-btn{width:100%;border:0;border-radius:11px;padding:14px;background:#673ab7;color:white;font-size:15px;font-weight:bold;margin-top:13px;cursor:pointer}
+.secondary-btn{width:100%;border:0;border-radius:11px;padding:13px;background:#f2eff5;color:#51495b;font-size:14px;margin-top:9px;cursor:pointer}
+.error-icon{height:58px;width:58px;border-radius:50%;background:#fff0f0;color:#df4242;display:flex;align-items:center;justify-content:center;font-size:29px;margin:0 auto 12px}
+.error-title{color:#d33}
+.loading-circle{width:74px;height:74px;border:6px solid #eee7f5;border-top-color:#7136ac;border-radius:50%;animation:spin .8s linear infinite;margin:14px auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.balance-icon{width:65px;height:65px;border-radius:50%;background:#eee5f8;color:#673ab7;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 13px}
+.balance-bank{font-size:13px;color:#777;margin:8px 0}
+.balance-amount{font-size:32px;font-weight:bold;color:#28212f;margin:15px 0 4px}
+.small-label{font-size:12px;color:#999}
+.balance-divider{height:1px;background:#eee;margin:19px 0}
+.input{width:100%;padding:14px;border:1px solid #e2dce9;border-radius:10px;font-size:15px;margin:7px 0;outline:none;background:#fff}
+.input:focus{border-color:#7440ad}
+.form-label{text-align:left;font-size:12px;color:#777;margin-top:9px}
+</style>
+</head>
+<body>
+
+<div class="header">
+ <div class="back" onclick="history.back()">‹</div>
+ <div class="header-title">Check Balance</div>
+ <div class="help" onclick="showError('सहायता','कृपया सहायता टीम से संपर्क करें।')">ⓘ</div>
+</div>
+
+<div class="page">
+ <div class="top-banner" id="topBanner">
+  <div>
+   <div class="top-title" id="topTitle">Check your bank balance</div>
+   <div class="top-sub" id="topSub">अपने बैंक खाते का बैलेंस देखें</div>
+  </div>
+ </div>
+
+ <div class="section-title">Bank Accounts</div>
+ <div id="bankList"></div>
+
+ <div class="section-title">Other Payment Methods</div>
+ <div class="wallet-card">
+  <div class="wallet-icon">▣</div>
+  <div class="wallet-text">PhonePe Wallet</div>
+  <div class="arrow">›</div>
+ </div>
+ <div class="wallet-card">
+  <div class="wallet-icon">₹</div>
+  <div class="wallet-text">RuPay Credit Card</div>
+  <div class="arrow">›</div>
+ </div>
+
+ <div class="add-method" onclick="location.href='bank.html'">
+  <span class="add-plus">＋</span>
+  <span>Add New Payment Method</span>
+ </div>
+
+ <div class="bottom-banner" id="bottomBanner"></div>
+</div>
+
+<!-- PIN -->
+<div class="overlay" id="pinOverlay">
+ <div class="modal">
+  <div class="round-icon">▣</div>
+  <h3>Enter PIN</h3>
+  <p class="modal-desc" id="pinBankName">Bank Account</p>
+  <div class="pin-dots" id="pinDots">
+   <span class="pin-dot"></span><span class="pin-dot"></span>
+   <span class="pin-dot"></span><span class="pin-dot"></span>
+   <span class="pin-dot"></span><span class="pin-dot"></span>
+  </div>
+  <div class="keypad">
+   <button class="key" onclick="addPin('1')">1</button>
+   <button class="key" onclick="addPin('2')">2</button>
+   <button class="key" onclick="addPin('3')">3</button>
+   <button class="key" onclick="addPin('4')">4</button>
+   <button class="key" onclick="addPin('5')">5</button>
+   <button class="key" onclick="addPin('6')">6</button>
+   <button class="key" onclick="addPin('7')">7</button>
+   <button class="key" onclick="addPin('8')">8</button>
+   <button class="key" onclick="addPin('9')">9</button>
+   <button class="key special" onclick="clearPin()">⌫</button>
+   <button class="key" onclick="addPin('0')">0</button>
+   <button class="key special" onclick="checkPin()">✓</button>
+  </div>
+  <button class="secondary-btn" onclick="closePopup('pinOverlay')">Cancel</button>
+ </div>
+</div>
+
+<!-- ERROR -->
+<div class="overlay" id="errorOverlay">
+ <div class="modal">
+  <div class="error-icon">!</div>
+  <h3 class="error-title" id="errorTitle">Incorrect PIN</h3>
+  <p class="modal-desc" id="errorMessage">आपने गलत PIN दर्ज किया है। कृपया दोबारा प्रयास करें।</p>
+  <button class="action-btn" onclick="closePopup('errorOverlay')">Try Again</button>
+ </div>
+</div>
+
+<!-- LOADING -->
+<div class="overlay" id="loadingOverlay">
+ <div class="modal">
+  <div class="loading-circle"></div>
+  <h3>Fetching Balance...</h3>
+  <p class="modal-desc">कृपया प्रतीक्षा करें</p>
+ </div>
+</div>
+
+<!-- BALANCE -->
+<div class="overlay" id="balanceOverlay">
+ <div class="modal">
+  <div class="balance-icon">₹</div>
+  <h3>Account Balance</h3>
+  <div class="balance-bank" id="balanceBankName"></div>
+  <div class="balance-divider"></div>
+  <div class="small-label">Available Balance</div>
+  <div class="balance-amount" id="balanceAmount">₹0.00</div>
+  <button class="action-btn" onclick="openSendMoney()">Send Money</button>
+  <button class="secondary-btn" onclick="closePopup('balanceOverlay')">Close</button>
+ </div>
+</div>
+
+<!-- EDIT -->
+<div class="overlay" id="editOverlay">
+ <div class="modal">
+  <div class="round-icon">₹</div>
+  <h3>Edit Balance</h3>
+  <p class="modal-desc" id="editBankName"></p>
+  <input class="input" type="number" id="editAmount" placeholder="Enter amount">
+  <button class="action-btn" onclick="saveBalance()">Save Balance</button>
+  <button class="secondary-btn" onclick="closePopup('editOverlay')">Cancel</button>
+ </div>
+</div>
+
+<!-- SEND -->
+<div class="overlay" id="sendOverlay">
+ <div class="modal">
+  <div class="round-icon">↗</div>
+  <h3>Send Money</h3>
+  <p class="modal-desc">भेजने वाले व्यक्ति की जानकारी भरें</p>
+  <div class="form-label">Receiver Name</div>
+  <input class="input" id="receiverName" placeholder="Enter name">
+  <div class="form-label">Mobile Number</div>
+  <input class="input" id="receiverNumber" type="tel" maxlength="10" placeholder="Enter mobile number">
+  <div class="form-label">Amount</div>
+  <input class="input" id="sendAmount" type="number" placeholder="Enter amount">
+  <button class="action-btn" onclick="sendMoney()">Send Money</button>
+  <button class="secondary-btn" onclick="closePopup('sendOverlay')">Cancel</button>
+ </div>
+</div>
+
+<script>
+const CONFIG_KEY="pa_phonepe_config_v2";
+const TX_KEY="pa_demo_transactions_v1";
+const DB_NAME="pa_demo_images_v1";
+let config={},banks=[],selectedIndex=-1,enteredPin="";
+let holdTimer=null,holdTriggered=false;
+
+function readConfig(){
+ try{config=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}
+ catch(e){config={}}
+}
+function saveConfig(){
+ localStorage.setItem(CONFIG_KEY,JSON.stringify(config));
+}
+function getBankSettings(){
+ return config.checkBalance?.banks||config.banks||[];
+}
+function saveBanks(){
+ if(!config.checkBalance)config.checkBalance={};
+ config.checkBalance.banks=banks;
+ saveConfig();
+}
+function money(n){
+ return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function closePopup(id){
+ document.getElementById(id).style.display="none";
+}
+function showError(title,message){
+ document.getElementById("errorTitle").textContent=title;
+ document.getElementById("errorMessage").textContent=message;
+ document.getElementById("errorOverlay").style.display="flex";
+}
+
+function renderBanks(){
+ banks=getBankSettings();
+ const list=document.getElementById("bankList");
+ list.innerHTML="";
+ if(!banks.length){
+  list.innerHTML='<div class="empty">अभी कोई बैंक नहीं जोड़ा गया है।</div>';
+  return;
+ }
+ banks.forEach((bank,index)=>{
+  const card=document.createElement("div");
+  card.className="bank-card";
+  const logo=document.createElement("div");
+  logo.className="bank-logo";
+  if(bank.image){
+   const img=document.createElement("img");
+   img.src=bank.image;
+   img.onerror=()=>logo.textContent=bank.icon||bank.name.slice(0,3);
+   logo.appendChild(img);
+  }else logo.textContent=bank.icon||bank.name.slice(0,3);
+
+  const info=document.createElement("div");
+  info.className="bank-info";
+  const name=document.createElement("div");
+  name.className="bank-name";
+  name.textContent=bank.name||"Bank";
+  const number=document.createElement("div");
+  number.className="bank-number";
+  number.textContent="•••• "+(bank.last4||"0000");
+  info.append(name,number);
+
+  const arrow=document.createElement("div");
+  arrow.className="arrow";
+  arrow.textContent="›";
+  card.append(logo,info,arrow);
+
+  card.addEventListener("click",()=>{
+   if(!holdTriggered)openPin(index);
+  });
+  card.addEventListener("contextmenu",e=>e.preventDefault());
+  card.addEventListener("touchstart",()=>{
+   holdTriggered=false;
+   holdTimer=setTimeout(()=>{holdTriggered=true;openEdit(index)},5000);
+  },{passive:true});
+  card.addEventListener("touchend",()=>clearTimeout(holdTimer));
+  card.addEventListener("touchmove",()=>clearTimeout(holdTimer));
+  card.addEventListener("mousedown",()=>{
+   holdTriggered=false;
+   holdTimer=setTimeout(()=>{holdTriggered=true;openEdit(index)},5000);
+  });
+  card.addEventListener("mouseup",()=>clearTimeout(holdTimer));
+  card.addEventListener("mouseleave",()=>clearTimeout(holdTimer));
+  list.appendChild(card);
+ });
+}
+
+function openPin(index){
+ selectedIndex=index;
+ enteredPin="";
+ updateDots();
+ const b=banks[index];
+ document.getElementById("pinBankName").textContent=b.name+" •••• "+(b.last4||"0000");
+ document.getElementById("pinOverlay").style.display="flex";
+}
+function addPin(n){
+ if(enteredPin.length>=6)return;
+ enteredPin+=n;
+ updateDots();
+}
+function clearPin(){
+ enteredPin=enteredPin.slice(0,-1);
+ updateDots();
+}
+function updateDots(){
+ document.querySelectorAll(".pin-dot").forEach((dot,i)=>{
+  dot.classList.toggle("filled",i<enteredPin.length);
+ });
+}
+function checkPin(){
+ if(enteredPin!=="779900"){
+  closePopup("pinOverlay");
+  enteredPin="";
+  showError("Incorrect PIN","आपने गलत PIN दर्ज किया है। कृपया सही PIN डालें।");
+  return;
+ }
+ closePopup("pinOverlay");
+ document.getElementById("loadingOverlay").style.display="flex";
+ setTimeout(()=>{
+  closePopup("loadingOverlay");
+  showBalance();
+ },1800);
+}
+function showBalance(){
+ const b=banks[selectedIndex];
+ if(!b)return;
+ document.getElementById("balanceBankName").textContent=b.name+" •••• "+(b.last4||"0000");
+ document.getElementById("balanceAmount").textContent=money(b.balance);
+ document.getElementById("balanceOverlay").style.display="flex";
+}
+function openEdit(index){
+ selectedIndex=index;
+ const b=banks[index];
+ document.getElementById("editBankName").textContent=b.name;
+ document.getElementById("editAmount").value=b.balance||0;
+ document.getElementById("editOverlay").style.display="flex";
+}
+function saveBalance(){
+ const amount=Number(document.getElementById("editAmount").value);
+ if(!Number.isFinite(amount)||amount<0){
+  showError("Invalid Amount","कृपया सही रकम दर्ज करें।");
+  return;
+ }
+ banks[selectedIndex].balance=amount;
+ saveBanks();
+ closePopup("editOverlay");
+ renderBanks();
+}
+function openSendMoney(){
+ closePopup("balanceOverlay");
+ document.getElementById("sendOverlay").style.display="flex";
+}
+function sendMoney(){
+ const name=document.getElementById("receiverName").value.trim();
+ const number=document.getElementById("receiverNumber").value.trim();
+ const amount=Number(document.getElementById("sendAmount").value);
+ if(!name||!/^[0-9]{10}$/.test(number)||!Number.isFinite(amount)||amount<=0){
+  showError("Check Details","कृपया नाम, 10 अंकों का मोबाइल नंबर और सही रकम भरें।");
+  return;
+ }
+ const bank=banks[selectedIndex];
+ if(amount>Number(bank.balance||0)){
+  showError("Insufficient Balance","आपके खाते में पर्याप्त बैलेंस नहीं है।");
+  return;
+ }
+ bank.balance=Number(bank.balance||0)-amount;
+ saveBanks();
+ let tx=[];
+ try{tx=JSON.parse(localStorage.getItem(TX_KEY)||"[]")}catch(e){}
+ tx.unshift({
+  id:Date.now(),type:"Sent",name,number,amount,
+  bank:bank.name,date:new Date().toLocaleString("en-IN")
+ });
+ localStorage.setItem(TX_KEY,JSON.stringify(tx));
+ closePopup("sendOverlay");
+ document.getElementById("receiverName").value="";
+ document.getElementById("receiverNumber").value="";
+ document.getElementById("sendAmount").value="";
+ renderBanks();
+ showBalance();
+}
+
+/* Banner settings */
+function loadBanners(){
+ const s=config.checkBalance||{};
+ const top=s.topBanner||{};
+ const bottom=s.bottomBanner||{};
+ const topBox=document.getElementById("topBanner");
+
+ if(top.image){
+  topBox.innerHTML="";
+  const img=document.createElement("img");
+  img.src=top.image;
+  img.style.cssText="width:100%;height:100%;object-fit:cover";
+  topBox.appendChild(img);
+ }else{
+  document.getElementById("topTitle").textContent=top.title||"Check your bank balance";
+  document.getElementById("topSub").textContent=top.subtitle||"अपने बैंक खाते का बैलेंस देखें";
+  if(top.background)topBox.style.background=top.background;
+  if(top.height)topBox.style.height=top.height+"px";
+ }
+ const bottomBox=document.getElementById("bottomBanner");
+ if(bottom.image){
+  const img=document.createElement("img");
+  img.src=bottom.image;
+  bottomBox.appendChild(img);
+ }else if(bottom.background)bottomBox.style.background=bottom.background;
+ if(bottom.height)bottomBox.style.height=bottom.height+"px";
+ if(bottom.width)bottomBox.style.width=bottom.width+"%";
+}
+function loadStoredImages(){
+ if(!window.indexedDB)return;
+ const req=indexedDB.open(DB_NAME);
+ req.onsuccess=()=>{
+  const db=req.result;
+  if(!db.objectStoreNames.contains("images"))return;
+  const tx=db.transaction("images","readonly");
+  const get=tx.objectStore("images").getAll();
+  get.onsuccess=()=>{
+   const images=get.result||[];
+   const s=config.checkBalance||{};
+   const top=s.topBanner||{},bottom=s.bottomBanner||{};
+   function find(id){
+    const x=images.find(i=>i.id===id||i.key===id);
+    return x?.data||x?.image||x?.url||"";
+   }
+   if(top.imageId&&!top.image){
+    const src=find(top.imageId);
+    if(src){document.getElementById("topBanner").innerHTML='<img style="width:100%;height:100%;object-fit:cover">';document.querySelector("#topBanner img").src=src}
+   }
+   if(bottom.imageId&&!bottom.image){
+    const src=find(bottom.imageId);
+    if(src){document.getElementById("bottomBanner").innerHTML='<img style="width:100%;height:100%;object-fit:cover">';document.querySelector("#bottomBanner img").src=src}
+   }
+  };
+ };
+}
+readConfig();
+renderBanks();
+loadBanners();
+loadStoredImages();
+</script>
+</body>
+</html>

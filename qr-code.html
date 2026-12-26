@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Scanner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:Arial,sans-serif;color:#292431}
+header{height:58px;background:#5f259f;color:white;display:flex;align-items:center;padding:0 16px;gap:15px;font-size:19px;font-weight:bold}
+.back{border:0;background:none;color:white;font-size:27px}
+main{padding:16px}
+.camera{
+ width:100%;height:calc(100vw - 32px);
+ max-height:440px;background:#17131c;border-radius:15px;
+ position:relative;overflow:hidden;display:flex;
+ align-items:center;justify-content:center
+}
+video{width:100%;height:100%;object-fit:cover;display:none}
+.frame{position:absolute;width:68%;height:68%;border:2px solid #a879dc;border-radius:15px;pointer-events:none}
+.corner{position:absolute;width:25px;height:25px;border-color:white;border-style:solid}
+.c1{top:-2px;left:-2px;border-width:4px 0 0 4px}
+.c2{top:-2px;right:-2px;border-width:4px 4px 0 0}
+.c3{bottom:-2px;left:-2px;border-width:0 0 4px 4px}
+.c4{bottom:-2px;right:-2px;border-width:0 4px 4px 0}
+.actions{display:flex;justify-content:center;gap:12px;margin-top:17px}
+.small{
+ border:0;background:#f1ebf7;color:#5f259f;
+ border-radius:9px;padding:10px 18px;font-size:13px;
+ display:flex;align-items:center;gap:7px
+}
+.small:disabled{opacity:.45}
+#gallery{display:none}
+#status{text-align:center;font-size:13px;color:#777;margin-top:13px}
+.result{display:none;margin-top:22px;padding:17px;border:1px solid #eee;border-radius:12px}
+.result h3{color:#5f259f;margin-top:0}
+.info{padding:11px 0;border-bottom:1px solid #eee}
+.info small{display:block;color:#888;margin-bottom:5px}
+.info strong{word-break:break-all}
+</style>
+</head>
+<body>
+
+<header>
+<button class="back" onclick="history.back()">‹</button>
+QR Code
+</header>
+
+<main>
+<div class="camera">
+<video id="video" autoplay muted playsinline></video>
+<div class="frame">
+<i class="corner c1"></i>
+<i class="corner c2"></i>
+<i class="corner c3"></i>
+<i class="corner c4"></i>
+</div>
+</div>
+
+<div class="actions">
+<button class="small" onclick="openGallery()">▧ Gallery</button>
+<button class="small" id="light" onclick="toggleLight()" disabled>☼ Light</button>
+</div>
+
+<input id="gallery" type="file" accept="image/*">
+
+<div id="status"></div>
+
+<div class="result" id="result">
+<h3>QR जानकारी</h3>
+<div class="info"><small>नाम</small><strong id="person">-</strong></div>
+<div class="info"><small>UPI ID</small><strong id="upi">-</strong></div>
+<div class="info"><small>बैंक जानकारी</small><strong id="bank">-</strong></div>
+</div>
+</main>
+
+<script>
+const video=document.getElementById("video");
+const statusBox=document.getElementById("status");
+let stream=null,track=null,detector=null,flash=false,running=false;
+
+async function start(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)
+   throw Error("Camera permission or secure connection required");
+
+  if(!("BarcodeDetector" in window))
+   throw Error("QR scanner is not supported in this browser");
+
+  detector=new BarcodeDetector({formats:["qr_code"]});
+
+  stream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{facingMode:{ideal:"environment"}}
+  });
+
+  video.srcObject=stream;
+  await video.play();
+  video.style.display="block";
+  track=stream.getVideoTracks()[0];
+  document.getElementById("light").disabled=false;
+  running=true;
+  scan();
+
+ }catch(e){
+  statusBox.textContent=e.message;
+ }
+}
+
+async function scan(){
+ if(!running)return;
+ try{
+  const codes=await detector.detect(video);
+  if(codes.length){
+   running=false;
+   showResult(codes[0].rawValue);
+   stopCamera();
+   return;
+  }
+ }catch(e){}
+ if(running)requestAnimationFrame(scan);
+}
+
+function stopCamera(){
+ running=false;
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;track=null;
+ video.srcObject=null;
+ video.style.display="none";
+ document.getElementById("light").disabled=true;
+ flash=false;
+ document.getElementById("light").textContent="☼ Light";
+}
+
+async function toggleLight(){
+ if(!track)return;
+ try{
+  const c=track.getCapabilities();
+  if(!c.torch){statusBox.textContent="Flashlight unavailable";return}
+  flash=!flash;
+  await track.applyConstraints({advanced:[{torch:flash}]});
+  document.getElementById("light").textContent=flash?"☼ ON":"☼ Light";
+ }catch(e){statusBox.textContent="Flashlight unavailable"}
+}
+
+function openGallery(){
+ document.getElementById("gallery").click();
+}
+
+document.getElementById("gallery").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ try{
+  if(!detector){
+   if(!("BarcodeDetector" in window))throw Error("QR scanner unsupported");
+   detector=new BarcodeDetector({formats:["qr_code"]});
+  }
+  const img=await createImageBitmap(file);
+  const codes=await detector.detect(img);
+  img.close();
+  if(codes.length)showResult(codes[0].rawValue);
+  else statusBox.textContent="QR Code not found";
+ }catch(err){statusBox.textContent=err.message}
+ e.target.value="";
+});
+
+function showResult(value){
+ let name="-",upi="-",bank="-";
+ try{
+  if(value.startsWith("upi://")){
+   const u=new URL(value);
+   name=u.searchParams.get("pn")||"-";
+   upi=u.searchParams.get("pa")||"-";
+   bank=u.searchParams.get("orgid")||"-";
+  }else{name="सामान्य QR Code";upi="UPI ID उपलब्ध नहीं"}
+ }catch(e){}
+ document.getElementById("person").textContent=name;
+ document.getElementById("upi").textContent=upi;
+ document.getElementById("bank").textContent=bank;
+ document.getElementById("result").style.display="block";
+}
+
+window.addEventListener("pagehide",stopCamera);
+start();
+</script>
+</body>
+</html>

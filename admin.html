@@ -1,0 +1,716 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhonePe Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1f8;color:#292431;font-family:Arial,sans-serif;padding-bottom:35px}
+header{background:#5f259f;color:white;padding:17px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:19px;margin:0}
+header small{font-size:12px}
+.container{padding:13px;max-width:700px;margin:auto}
+.card{background:white;border-radius:13px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #00000008}
+h3{font-size:16px;margin:0 0 13px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select,button{font:inherit}
+input[type=text],input[type=number],input[type=url],select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;background:white;outline:none}
+input[type=color]{width:100%;height:42px;border:0;background:white}
+input[type=file]{width:100%;padding:10px;background:#f7f3fb;border-radius:8px;font-size:12px}
+button{border:0;border-radius:8px;padding:11px 14px;background:#5f259f;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#eee;color:#333}
+button.danger{background:#ffe9e9;color:#b00020}
+button.small{padding:8px 10px;font-size:12px}
+.preview{width:100%;height:135px;background:#f4eff9;border:1px dashed #cbb9dc;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:9px;color:#777;font-size:13px}
+.preview img{width:100%;height:100%;object-fit:contain}
+.item-list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:9px;border:1px solid #eee;border-radius:9px;padding:10px}
+.thumb{width:45px;height:40px;flex-shrink:0;border-radius:7px;background:#f2ebfa;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.info{flex:1;min-width:0;font-size:13px}
+.info small{display:block;color:#777;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>*{flex:1;min-width:0}
+.note{font-size:12px;color:#777;line-height:1.5}
+.status{font-size:12px;color:#287a42;margin-top:9px}
+hr{border:0;border-top:1px solid #eee;margin:16px 0}
+.url-label{color:#5f259f}
+.bank-admin-item{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid #eee;border-radius:9px;margin-top:8px}
+.bank-admin-logo{width:43px;height:43px;flex-shrink:0;border-radius:50%;background:#f1eafa;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:bold;color:#673ab7}
+.bank-admin-logo img{width:100%;height:100%;object-fit:contain}
+.bank-admin-info{flex:1;min-width:0;font-size:13px}
+.bank-admin-info small{display:block;color:#777;margin-top:4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media(max-width:380px){.grid2{gap:7px}.card{padding:12px}.row{gap:6px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h2>PhonePe Admin Panel</h2>
+  <small>App Customization Center</small>
+ </div>
+ <small>ADMIN</small>
+</header>
+
+<div class="container">
+
+<!-- PROFILE -->
+<div class="card">
+ <h3>Profile Photo Settings</h3>
+ <label>Direct File Upload</label>
+ <input type="file" id="profileFile" accept="image/*">
+ <label class="url-label">Image Hosting – Direct Link</label>
+ <input type="url" id="profileUrl" placeholder="https://example.com/profile.png">
+ <div class="preview" id="profilePreview">Profile Preview</div>
+ <div class="row">
+  <button onclick="saveProfile()">Profile Save</button>
+  <button class="secondary" onclick="clearProfile()">Remove Image</button>
+ </div>
+</div>
+
+<!-- BANK MANAGEMENT -->
+<div class="card">
+ <div class="section-head">
+  <h3>Bank Management</h3>
+  <small id="bankCount">0 Banks</small>
+ </div>
+
+ <label>Bank Name</label>
+ <input type="text" id="bankName" placeholder="जैसे State Bank of India">
+
+ <label>Bank Short Name / Logo Text</label>
+ <input type="text" id="bankIcon" placeholder="जैसे SBI">
+
+ <label>Bank Logo Upload</label>
+ <input type="file" id="bankLogoFile" accept="image/*">
+
+ <label class="url-label">Bank Logo Direct Link</label>
+ <input type="url" id="bankLogoUrl" placeholder="https://example.com/logo.png">
+
+ <div class="preview" id="bankLogoPreview">Bank Logo Preview</div>
+
+ <div class="grid2">
+  <div>
+   <label>Account Last 4 Digits</label>
+   <input type="text" id="bankLast4" maxlength="4" placeholder="0000">
+  </div>
+  <div>
+   <label>Available Balance</label>
+   <input type="number" id="bankBalance" min="0" placeholder="0">
+  </div>
+ </div>
+
+ <div class="row">
+  <button onclick="saveBank()">Add Bank</button>
+  <button class="secondary" onclick="resetBankForm()">Clear</button>
+ </div>
+
+ <p class="note">बैंक का नाम, लोगो और बैलेंस यहाँ से बदलें। ये सेटिंग Check Balance पेज की बैंक सूची में दिखाई देंगी।</p>
+ <hr>
+ <h3>Added Banks</h3>
+ <div id="bankAdminList"></div>
+</div>
+
+<!-- CHECK BALANCE BANNERS -->
+<div class="card">
+ <h3>Check Balance – Top Banner</h3>
+
+ <label>Banner Title</label>
+ <input type="text" id="cbTopTitle" placeholder="Check your bank balance">
+
+ <label>Banner Subtitle</label>
+ <input type="text" id="cbTopSubtitle" placeholder="अपने बैंक खाते का बैलेंस देखें">
+
+ <label>Banner Image Upload</label>
+ <input type="file" id="cbTopFile" accept="image/*">
+
+ <label class="url-label">Banner Image Direct Link</label>
+ <input type="url" id="cbTopUrl" placeholder="https://example.com/banner.png">
+
+ <div class="preview" id="cbTopPreview">Top Banner Preview</div>
+
+ <div class="grid2">
+  <div>
+   <label>Banner Height (px)</label>
+   <input type="number" id="cbTopHeight" placeholder="83">
+  </div>
+  <div>
+   <label>Background Color</label>
+   <input type="color" id="cbTopBg" value="#5f259f">
+  </div>
+ </div>
+
+ <hr>
+ <h3>Check Balance – Bottom Banner</h3>
+
+ <label>Banner Image Upload</label>
+ <input type="file" id="cbBottomFile" accept="image/*">
+
+ <label class="url-label">Banner Image Direct Link</label>
+ <input type="url" id="cbBottomUrl" placeholder="https://example.com/banner.png">
+
+ <div class="preview" id="cbBottomPreview">Bottom Banner Preview</div>
+
+ <div class="grid2">
+  <div>
+   <label>Banner Width (%)</label>
+   <input type="number" id="cbBottomWidth" placeholder="100">
+  </div>
+  <div>
+   <label>Banner Height (px)</label>
+   <input type="number" id="cbBottomHeight" placeholder="260">
+  </div>
+ </div>
+
+ <label>Banner Background</label>
+ <input type="color" id="cbBottomBg" value="#e9e1f4">
+
+ <div class="row">
+  <button onclick="saveCheckBalance()">Save Banner Settings</button>
+  <button class="secondary" onclick="resetCheckBalance()">Reset</button>
+ </div>
+</div>
+
+<!-- MY QR CODE SETTINGS -->
+<div class="card">
+ <h3>My QR Code – Full Settings</h3>
+
+ <label>बैंक का नाम</label>
+ <input type="text" id="qrBankName" placeholder="India Post Payments Bank">
+
+ <label>बैंक का Account Label</label>
+ <input type="text" id="qrBankLabel" placeholder="6416">
+
+ <label>बैंक Logo – Direct File Upload</label>
+ <input type="file" id="qrLogoFile" accept="image/*">
+ <label class="url-label">बैंक Logo – Direct Image Link</label>
+ <input type="url" id="qrLogoUrl" placeholder="https://example.com/bank.png">
+ <div class="preview" id="qrLogoPreview">Bank Logo Preview</div>
+
+ <hr>
+ <label>QR Code Image – Direct File Upload</label>
+ <input type="file" id="qrImageFile" accept="image/*">
+ <label class="url-label">QR Code – Direct Image Link</label>
+ <input type="url" id="qrImageUrl" placeholder="https://example.com/qr.png">
+ <div class="preview" id="qrImagePreview">QR Code Preview</div>
+
+ <label>UPI ID</label>
+ <input type="text" id="qrUpiId" placeholder="name@example">
+
+ <div class="grid2">
+  <div><label>QR Width (px)</label><input type="number" id="qrWidth" placeholder="390"></div>
+  <div><label>QR Height (px)</label><input type="number" id="qrHeight" placeholder="390"></div>
+  <div><label>Card Roundness</label><input type="number" id="qrRadius" placeholder="35"></div>
+  <div><label>QR Background</label><input type="color" id="qrBg" value="#ffffff"></div>
+ </div>
+
+ <label>Card Background</label>
+ <input type="color" id="qrCardBg" value="#ffffff">
+
+ <hr>
+ <h3>UPI Lite Settings</h3>
+ <label>UPI Lite Title</label>
+ <input type="text" id="liteTitle" placeholder="UPI Lite">
+ <label>UPI Lite Subtitle</label>
+ <input type="text" id="liteSubtitle" placeholder="Pay PIN-free">
+ <label>UPI Lite Image – File Upload</label>
+ <input type="file" id="liteFile" accept="image/*">
+ <label class="url-label">UPI Lite Image – Direct Link</label>
+ <input type="url" id="liteUrl" placeholder="https://example.com/lite.png">
+ <div class="preview" id="litePreview">UPI Lite Image Preview</div>
+
+ <div class="row">
+  <button onclick="saveQR()">Save My QR Settings</button>
+  <button class="secondary" onclick="resetQR()">Reset</button>
+ </div>
+</div>
+
+<!-- SECTION SELECT -->
+<div class="card">
+ <h3>Section और Button चुनें</h3>
+ <label>Section चुनें</label>
+ <select id="groupSelect" onchange="loadItems()"></select>
+ <label>Item चुनें</label>
+ <select id="itemSelect" onchange="loadEditor()"></select>
+ <p class="note">Bottom Navigation में Home, Search, QR Code, Alert और History भी यहाँ मिलेंगे।</p>
+</div>
+
+<!-- EDITOR -->
+<div class="card" id="editorCard">
+ <h3>Item Editor</h3>
+ <label>नाम / Text</label>
+ <input type="text" id="itemName" placeholder="नाम लिखें">
+ <label>Emoji</label>
+ <input type="text" id="itemEmoji" placeholder="जैसे 📱">
+ <label>Direct File Upload</label>
+ <input type="file" id="itemFile" accept="image/*">
+ <label class="url-label">Image Hosting – Direct Link</label>
+ <input type="url" id="itemUrl" placeholder="https://example.com/image.png">
+ <div class="preview" id="itemPreview">Image Preview</div>
+
+ <hr>
+ <h3>Design Customization</h3>
+ <div class="grid2">
+  <div><label>Width (px)</label><input type="number" id="itemWidth" placeholder="66"></div>
+  <div><label>Height (px)</label><input type="number" id="itemHeight" placeholder="43"></div>
+  <div><label>Corner Roundness</label><input type="number" id="itemRadius" placeholder="9"></div>
+  <div><label>Skew / तिरछापन</label><input type="number" id="itemSkew" placeholder="0"></div>
+  <div><label>Text Size</label><input type="number" id="itemTextSize" placeholder="11"></div>
+  <div><label>Text Color</label><input type="color" id="itemTextColor" value="#333333"></div>
+ </div>
+ <label>Background Color</label>
+ <input type="color" id="itemBg" value="#f1eafa">
+ <div class="row">
+  <button onclick="saveItem()">Save Changes</button>
+  <button class="secondary" onclick="resetEditor()">Reset</button>
+ </div>
+ <p class="status" id="saveStatus"></p>
+</div>
+
+<!-- ADD -->
+<div class="card">
+ <h3>नया Button / Banner / Section</h3>
+ <label>क्या जोड़ना है?</label>
+ <select id="addType">
+  <option value="button">Button</option>
+  <option value="banner">Banner</option>
+  <option value="section">नया Section</option>
+ </select>
+ <label>नाम</label>
+ <input type="text" id="newName" placeholder="नाम लिखें">
+ <label>Emoji</label>
+ <input type="text" id="newEmoji" placeholder="जैसे 🎁">
+ <button style="margin-top:12px" onclick="addNew()">Add करें</button>
+</div>
+
+<!-- LIST -->
+<div class="card">
+ <h3>Items की सूची</h3>
+ <div class="item-list" id="itemList"></div>
+ <p class="note">Edit से बदलाव करें और Delete से Item हटाएँ।</p>
+</div>
+
+<!-- SAVE -->
+<div class="card">
+ <h3>Save और Sync</h3>
+ <button onclick="saveAll()">Save All Changes</button>
+ <button class="secondary" onclick="refreshData()" style="margin-left:5px">Refresh</button>
+ <p class="status" id="globalStatus">डेटा तैयार है।</p>
+ <p class="note">User App और Admin Panel को एक ही ब्राउज़र Origin पर चलाएँ।</p>
+</div>
+</div>
+
+<script>
+const KEY="pa_phonepe_config_v2";
+const DB="pa_demo_images_v1";
+
+const defaultData={
+ profileImage:"",
+ groups:[
+  {title:"Money Transfers",buttons:[["To Mobile","📱"],["To Bank & Self A/c","🏦"],["Wallet","👛"],["Check Balance","💳"]],banners:["Money Transfer Offers","UPI Services","More Services"]},
+  {title:"Recharge & Bills",buttons:[["Mobile Recharge","📱"],["Electricity","💡"],["DTH","📺"],["Credit Card Bill","💳"]],banners:["Recharge Offers","Bill Payment Offers","Special Offers"]},
+  {title:"Loans",buttons:[["Personal Loan","💰"],["Gold Loan","🪙"],["Loan Offers","📄"],["Credit Score","📊"]],banners:["Loan Offers","Check Your Options","More Offers"]},
+  {title:"Gold, Silver & Platinum",buttons:[["Gold","🪙"],["Silver","🥈"],["Platinum","💎"],["Explore","✨"]],banners:["Gold Services","Explore More","Special Offers"]},
+  {title:"Insurance",buttons:[["Bike Insurance","🏍️"],["Car Insurance","🚗"],["Health Insurance","🏥"],["Life Insurance","🛡️"]],banners:["Insurance Offers","Explore Plans","More"]},
+  {title:"Mutual Funds",buttons:[["Mutual Funds","📈"],["SIP","📊"],["Explore Funds","💹"],["Learn More","📚"]],banners:["Investment Information","Explore More","More"]},
+  {title:"Travel & Transit",buttons:[["Flight","✈️"],["Bus","🚌"],["Train","🚆"],["Metro","🚇"]],banners:["Travel Offers","Explore Travel","More"]}
+ ],
+ sections:[["New Credit Card","💳"],["Offers & Rewards","🎁"],["PhonePe Invest","📈"],["My QR Code","QR"],["UPI Lite","⚡"]],
+ navigation:[["Home","⌂"],["Search","⌕"],["QR Code","▦"],["Alert","♧"],["History","◷"]],
+ qr:{bankName:"India Post Payments Bank",bankLabel:"6416",bankLogo:"",image:"",upiId:"name@example",width:390,height:390,radius:35,bg:"#ffffff",cardBg:"#ffffff",liteTitle:"UPI Lite",liteSubtitle:"Pay PIN-free",liteImage:""},
+ checkBalance:{banks:[],topBanner:{},bottomBanner:{}}
+};
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function readConfig(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(d && Array.isArray(d.groups)){
+   d.navigation=d.navigation||clone(defaultData.navigation);
+   d.qr={...clone(defaultData.qr),...(d.qr||{})};
+   d.checkBalance=d.checkBalance||{};
+   d.checkBalance.banks=d.checkBalance.banks||d.banks||[];
+   d.checkBalance.topBanner=d.checkBalance.topBanner||{};
+   d.checkBalance.bottomBanner=d.checkBalance.bottomBanner||{};
+   return d;
+  }
+ }catch(e){}
+ return clone(defaultData);
+}
+let config=readConfig(),currentImageId="",editingBankIndex=-1;
+
+function saveConfig(){
+ localStorage.setItem(KEY,JSON.stringify(config));
+ document.getElementById("globalStatus").textContent="सफलतापूर्वक सेव हुआ।";
+}
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>{
+   if(!r.result.objectStoreNames.contains("images"))r.result.createObjectStore("images");
+  };
+  r.onsuccess=()=>resolve(r.result);
+  r.onerror=()=>reject(r.error);
+}
+}
+async function storeImage(file){
+ if(!file)return "";
+ const db=await openDB();
+ const id="img_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("images","readwrite");
+  tx.objectStore("images").put({id,data:file},id);
+  tx.oncomplete=()=>{db.close();resolve(id)};
+  tx.onerror=()=>{db.close();reject(tx.error)};
+ });
+}
+async function getImage(id){
+ if(!id)return "";
+ if(/^https?:\/\//i.test(id)||id.startsWith("data:"))return id;
+ try{
+  const db=await openDB();
+  return await new Promise(resolve=>{
+   const tx=db.transaction("images","readonly");
+   const r=tx.objectStore("images").get(id);
+   r.onsuccess=()=>{
+    const v=r.result;
+    let url="";
+    const blob=v?.data||v;
+    if(blob instanceof Blob)url=URL.createObjectURL(blob);
+    else if(typeof blob==="string")url=blob;
+    db.close();resolve(url);
+   };
+   r.onerror=()=>{db.close();resolve("")};
+  });
+ }catch(e){return ""}
+}
+function showPreview(url,el){
+ el.innerHTML="";
+ if(!url){el.textContent="Image Preview";return}
+ const img=document.createElement("img");
+ img.src=url;
+ img.onerror=()=>{el.textContent="Image Load नहीं हुई।"};
+ el.appendChild(img);
+}
+function bindImage(fileId,urlId,previewId){
+ const f=document.getElementById(fileId),u=document.getElementById(urlId),p=document.getElementById(previewId);
+ f.addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(file){u.value="";showPreview(URL.createObjectURL(file),p)}
+ });
+ u.addEventListener("input",()=>{if(u.value.trim())showPreview(u.value.trim(),p)});
+}
+[
+ ["profileFile","profileUrl","profilePreview"],
+ ["qrLogoFile","qrLogoUrl","qrLogoPreview"],
+ ["qrImageFile","qrImageUrl","qrImagePreview"],
+ ["liteFile","liteUrl","litePreview"],
+ ["bankLogoFile","bankLogoUrl","bankLogoPreview"],
+ ["cbTopFile","cbTopUrl","cbTopPreview"],
+ ["cbBottomFile","cbBottomUrl","cbBottomPreview"]
+].forEach(x=>bindImage(...x));
+
+async function saveFileOrUrl(fileId,urlId,oldValue){
+ const file=document.getElementById(fileId).files[0];
+ const url=document.getElementById(urlId).value.trim();
+ if(file)return await storeImage(file);
+ if(url)return url;
+ return oldValue||"";
+}
+
+/* PROFILE */
+async function saveProfile(){
+ try{
+  const v=await saveFileOrUrl("profileFile","profileUrl",config.profileImage);
+  if(!v)return alert("पहले Image Upload करें या Direct Link डालें।");
+  config.profileImage=v;saveConfig();
+ }catch(e){alert("Image सेव नहीं हुई।")}
+}
+function clearProfile(){
+ config.profileImage="";
+ document.getElementById("profileFile").value="";
+ document.getElementById("profileUrl").value="";
+ showPreview("",profilePreview);saveConfig();
+}
+
+/* BANK MANAGEMENT */
+function ensureBankSettings(){
+ config.checkBalance=config.checkBalance||{};
+ config.checkBalance.banks=config.checkBalance.banks||config.banks||[];
+ return config.checkBalance.banks;
+}
+function resetBankForm(){
+ editingBankIndex=-1;
+ ["bankName","bankIcon","bankLast4","bankBalance","bankLogoUrl"].forEach(id=>document.getElementById(id).value="");
+ bankLogoFile.value="";
+ showPreview("",bankLogoPreview);
+ document.querySelector("#bankName").placeholder="जैसे State Bank of India";
+}
+async function saveBank(){
+ const name=bankName.value.trim();
+ if(!name)return alert("बैंक का नाम लिखें।");
+ const banks=ensureBankSettings();
+ const image=await saveFileOrUrl("bankLogoFile","bankLogoUrl",editingBankIndex>=0?banks[editingBankIndex].image:"");
+ const obj={
+  name,
+  icon:bankIcon.value.trim()||name.slice(0,3).toUpperCase(),
+  image,
+  last4:bankLast4.value.trim()||"0000",
+  balance:Math.max(0,Number(bankBalance.value)||0)
+ };
+ if(editingBankIndex>=0)banks[editingBankIndex]=obj;
+ else{
+  if(banks.some(b=>b.name.toLowerCase()===name.toLowerCase()))return alert("यह बैंक पहले से मौजूद है।");
+  banks.push(obj);
+ }
+ saveConfig();renderBankAdmin();resetBankForm();
+}
+function editBank(i){
+ const b=ensureBankSettings()[i];
+ editingBankIndex=i;
+ bankName.value=b.name||"";
+ bankIcon.value=b.icon||"";
+ bankLast4.value=b.last4||"";
+ bankBalance.value=b.balance||0;
+ bankLogoUrl.value=/^https?:\/\//i.test(b.image||"")?b.image:"";
+ bankLogoFile.value="";
+ getImage(b.image).then(url=>showPreview(url,bankLogoPreview));
+ document.querySelector("#bankName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function deleteBank(i){
+ if(!confirm("क्या यह बैंक हटाना है?"))return;
+ ensureBankSettings().splice(i,1);saveConfig();renderBankAdmin();
+}
+async function renderBankAdmin(){
+ const banks=ensureBankSettings();
+ bankCount.textContent=banks.length+" Banks";
+ bankAdminList.innerHTML="";
+ for(let i=0;i<banks.length;i++){
+  const b=banks[i],row=document.createElement("div");
+  row.className="bank-admin-item";
+  const logo=document.createElement("div");logo.className="bank-admin-logo";
+  const src=await getImage(b.image);
+  if(src){const im=document.createElement("img");im.src=src;logo.appendChild(im)}
+  else logo.textContent=b.icon||"🏦";
+  const info=document.createElement("div");info.className="bank-admin-info";
+  info.textContent=b.name;
+  const small=document.createElement("small");
+  small.textContent="•••• "+(b.last4||"0000")+" | "+ "₹"+Number(b.balance||0).toLocaleString("en-IN");
+  info.appendChild(small);
+  const edit=document.createElement("button");edit.className="small";edit.textContent="Edit";edit.onclick=()=>editBank(i);
+  const del=document.createElement("button");del.className="small danger";del.textContent="Delete";del.onclick=()=>deleteBank(i);
+  row.append(logo,info,edit,del);bankAdminList.appendChild(row);
+ }
+ if(!banks.length)bankAdminList.innerHTML='<p class="note">अभी कोई बैंक नहीं जोड़ा गया है।</p>';
+}
+
+/* CHECK BALANCE BANNERS */
+async function loadCheckBalance(){
+ const s=config.checkBalance||{},top=s.topBanner||{},bottom=s.bottomBanner||{};
+ cbTopTitle.value=top.title||"";
+ cbTopSubtitle.value=top.subtitle||"";
+ cbTopHeight.value=top.height||"";
+ cbTopBg.value=top.background||"#5f259f";
+ cbBottomWidth.value=bottom.width||"";
+ cbBottomHeight.value=bottom.height||"";
+ cbBottomBg.value=bottom.background||"#e9e1f4";
+ cbTopUrl.value=/^https?:\/\//i.test(top.image||"")?top.image:"";
+ cbBottomUrl.value=/^https?:\/\//i.test(bottom.image||"")?bottom.image:"";
+ showPreview(await getImage(top.image),cbTopPreview);
+ showPreview(await getImage(bottom.image),cbBottomPreview);
+}
+async function saveCheckBalance(){
+ const s=config.checkBalance||(config.checkBalance={});
+ const oldTop=s.topBanner||{},oldBottom=s.bottomBanner||{};
+ s.topBanner={
+  title:cbTopTitle.value.trim(),
+  subtitle:cbTopSubtitle.value.trim(),
+  image:await saveFileOrUrl("cbTopFile","cbTopUrl",oldTop.image),
+  height:Number(cbTopHeight.value)||83,
+  background:cbTopBg.value
+ };
+ s.bottomBanner={
+  image:await saveFileOrUrl("cbBottomFile","cbBottomUrl",oldBottom.image),
+  width:Number(cbBottomWidth.value)||100,
+  height:Number(cbBottomHeight.value)||0,
+  background:cbBottomBg.value
+ };
+ saveConfig();
+ alert("Check Balance की Banner Settings सेव हो गईं।");
+}
+async function resetCheckBalance(){
+ if(!confirm("Banner Settings Reset करें?"))return;
+ config.checkBalance.topBanner={};
+ config.checkBalance.bottomBanner={};
+ ["cbTopFile","cbBottomFile","cbTopUrl","cbBottomUrl"].forEach(id=>document.getElementById(id).value="");
+ await loadCheckBalance();saveConfig();
+}
+
+/* QR SETTINGS */
+async function loadQR(){
+ const q=config.qr;
+ qrBankName.value=q.bankName||"";
+ qrBankLabel.value=q.bankLabel||"";
+ qrUpiId.value=q.upiId||"";
+ qrWidth.value=q.width||390;qrHeight.value=q.height||390;
+ qrRadius.value=q.radius??35;qrBg.value=q.bg||"#ffffff";
+ qrCardBg.value=q.cardBg||"#ffffff";
+ liteTitle.value=q.liteTitle||"";liteSubtitle.value=q.liteSubtitle||"";
+ qrLogoUrl.value=/^https?:\/\//i.test(q.bankLogo||"")?q.bankLogo:"";
+ qrImageUrl.value=/^https?:\/\//i.test(q.image||"")?q.image:"";
+ liteUrl.value=/^https?:\/\//i.test(q.liteImage||"")?q.liteImage:"";
+ showPreview(await getImage(q.bankLogo),qrLogoPreview);
+ showPreview(await getImage(q.image),qrImagePreview);
+ showPreview(await getImage(q.liteImage),litePreview);
+}
+async function saveQR(){
+ const q=config.qr;
+ q.bankName=qrBankName.value.trim();q.bankLabel=qrBankLabel.value.trim();
+ q.bankLogo=await saveFileOrUrl("qrLogoFile","qrLogoUrl",q.bankLogo);
+ q.image=await saveFileOrUrl("qrImageFile","qrImageUrl",q.image);
+ q.upiId=qrUpiId.value.trim();
+ q.width=Number(qrWidth.value)||390;q.height=Number(qrHeight.value)||390;
+ q.radius=Number(qrRadius.value)||0;q.bg=qrBg.value;q.cardBg=qrCardBg.value;
+ q.liteTitle=liteTitle.value.trim();q.liteSubtitle=liteSubtitle.value.trim();
+ q.liteImage=await saveFileOrUrl("liteFile","liteUrl",q.liteImage);
+ saveConfig();alert("My QR Code की सेटिंग सेव हो गई।");
+}
+function resetQR(){
+ if(!confirm("QR Settings Reset करें?"))return;
+ config.qr=clone(defaultData.qr);
+ ["qrLogoFile","qrImageFile","liteFile","qrLogoUrl","qrImageUrl","liteUrl"].forEach(id=>document.getElementById(id).value="");
+ loadQR();saveConfig();
+}
+
+/* ITEM EDITOR */
+function getGroupValue(){return groupSelect.value}
+function getList(){
+ const v=getGroupValue();
+ if(v.startsWith("g_"))return config.groups[Number(v.slice(2))].buttons;
+ if(v.startsWith("s_"))return config.sections;
+ if(v==="navigation")return config.navigation;
+ return [];
+}
+function setup(){
+ const select=groupSelect,previous=select.value;
+ select.innerHTML="";
+ config.groups.forEach((g,i)=>{const o=document.createElement("option");o.value="g_"+i;o.textContent=g.title;select.appendChild(o)});
+ config.sections.forEach((g,i)=>{const o=document.createElement("option");o.value="s_"+i;o.textContent=g[0];select.appendChild(o)});
+ const nav=document.createElement("option");nav.value="navigation";nav.textContent="Bottom Navigation";select.appendChild(nav);
+ if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
+ loadItems();
+}
+function loadItems(){
+ itemSelect.innerHTML="";
+ getList().forEach((item,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=item[0]||"Item "+(i+1);itemSelect.appendChild(o)});
+ if(getGroupValue().startsWith("g_")){const o=document.createElement("option");o.value="banner";o.textContent="Banner List";itemSelect.appendChild(o)}
+ loadEditor();renderList();
+}
+function selectedItem(){
+ if(itemSelect.value==="banner")return null;
+ return getList()[Number(itemSelect.value)];
+}
+async function loadEditor(){
+ const v=itemSelect.value;
+ currentImageId="";
+ itemName.value="";itemEmoji.value="";itemUrl.value="";itemFile.value="";
+ showPreview("",itemPreview);
+ ["itemWidth","itemHeight","itemRadius","itemSkew","itemTextSize"].forEach(id=>document.getElementById(id).value="");
+ itemTextColor.value="#333333";itemBg.value="#f1eafa";
+ if(v==="banner"){
+  itemName.value=(config.groups[Number(getGroupValue().slice(2))].banners||[]).join(" | ");
+  return;
+ }
+ const item=selectedItem();if(!item)return;
+ itemName.value=item[0]||"";itemEmoji.value=item[1]||"";
+ itemWidth.value=item.width||"";itemHeight.value=item.height||"";
+ itemRadius.value=item.radius??"";itemSkew.value=item.skew||"";
+ itemTextSize.value=item.textSize||"";itemTextColor.value=item.textColor||"#333333";
+ itemBg.value=item.bg||"#f1eafa";
+ if(item[2]){
+  if(/^https?:\/\//i.test(item[2])){itemUrl.value=item[2];showPreview(item[2],itemPreview)}
+  else{currentImageId=item[2];showPreview(await getImage(item[2]),itemPreview)}
+ }
+}
+itemFile.addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ currentImageId=await storeImage(f);itemUrl.value="";
+ showPreview(URL.createObjectURL(f),itemPreview);
+});
+itemUrl.addEventListener("input",e=>{
+ currentImageId="";
+ if(e.target.value.trim())showPreview(e.target.value.trim(),itemPreview);
+});
+async function saveItem(){
+ if(itemSelect.value==="banner"){
+  const i=Number(getGroupValue().slice(2));
+  config.groups[i].banners=itemName.value.split("|").map(x=>x.trim()).filter(Boolean);
+  saveConfig();renderList();return;
+ }
+ const item=selectedItem();if(!item)return;
+ item[0]=itemName.value.trim();item[1]=itemEmoji.value.trim();
+ const url=itemUrl.value.trim();
+ if(currentImageId)item[2]=currentImageId;else if(url)item[2]=url;
+ item.width=Number(itemWidth.value)||0;item.height=Number(itemHeight.value)||0;
+ item.radius=Number(itemRadius.value)||0;item.skew=Number(itemSkew.value)||0;
+ item.textSize=Number(itemTextSize.value)||0;
+ item.textColor=itemTextColor.value;item.bg=itemBg.value;
+ saveConfig();saveStatus.textContent="Item सेव हो गया।";renderList();
+}
+function resetEditor(){
+ ["itemName","itemEmoji","itemUrl","itemWidth","itemHeight","itemRadius","itemSkew","itemTextSize"].forEach(id=>document.getElementById(id).value="");
+ itemFile.value="";currentImageId="";showPreview("",itemPreview);
+}
+function addNew(){
+ const type=addType.value,name=newName.value.trim(),emoji=newEmoji.value.trim();
+ if(!name)return alert("पहले नाम लिखें।");
+ if(type==="button"){
+  if(!getGroupValue().startsWith("g_"))return alert("Button जोड़ने के लिए Group चुनें।");
+  config.groups[Number(getGroupValue().slice(2))].buttons.push([name,emoji||"✨"]);
+ }else if(type==="banner"){
+  if(!getGroupValue().startsWith("g_"))return alert("Banner जोड़ने के लिए Group चुनें।");
+  config.groups[Number(getGroupValue().slice(2))].banners.push(name);
+ }else config.sections.push([name,emoji||"✨"]);
+ saveConfig();newName.value="";newEmoji.value="";setup();
+}
+function renderList(){
+ itemList.innerHTML="";
+ const list=getList();
+ list.forEach((item,i)=>{
+  const row=document.createElement("div");row.className="item";
+  const thumb=document.createElement("div");thumb.className="thumb";thumb.textContent=item[1]||"✨";
+  const info=document.createElement("div");info.className="info";info.textContent=item[0]||"Unnamed";
+  const small=document.createElement("small");small.textContent="Item "+(i+1);info.appendChild(small);
+  const edit=document.createElement("button");edit.className="small";edit.textContent="Edit";
+  edit.onclick=()=>{itemSelect.value=String(i);loadEditor();editorCard.scrollIntoView({behavior:"smooth"})};
+  const del=document.createElement("button");del.className="small danger";del.textContent="Delete";
+  del.onclick=()=>{if(confirm("क्या इसे हटाना है?")){list.splice(i,1);saveConfig();loadItems()}};
+  row.append(thumb,info,edit,del);itemList.appendChild(row);
+ });
+ if(getGroupValue().startsWith("g_")){
+  const row=document.createElement("div");row.className="item";
+  const info=document.createElement("div");info.className="info";info.textContent="Banner List";
+  const edit=document.createElement("button");edit.className="small";edit.textContent="Edit";
+  edit.onclick=()=>{itemSelect.value="banner";loadEditor();editorCard.scrollIntoView({behavior:"smooth"})};
+  row.append(info,edit);itemList.appendChild(row);
+ }
+}
+function saveAll(){saveConfig();renderBankAdmin()}
+async function refreshData(){
+ config=readConfig();setup();await loadQR();await loadCheckBalance();await renderBankAdmin();
+ globalStatus.textContent="डेटा Refresh हो गया।";
+}
+
+/* INITIAL LOAD */
+setup();
+loadQR();
+loadCheckBalance();
+renderBankAdmin();
+</script>
+</body>
+</html>
