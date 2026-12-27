@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -80,7 +81,6 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
 
 <div class="container">
 
-<!-- PROFILE -->
 <div class="card">
  <h3>Profile Photo Settings</h3>
  <label>फोटो अपलोड</label>
@@ -94,27 +94,20 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
  </div>
 </div>
 
-<!-- BANKS -->
 <div class="card">
  <div class="section-head">
   <h3>Bank Management</h3>
   <span class="tag" id="bankCount">0 Banks</span>
  </div>
-
  <label>Bank Name</label>
  <input type="text" id="bankName" placeholder="जैसे State Bank of India">
-
  <label>Short Name / Logo Text</label>
  <input type="text" id="bankIcon" placeholder="जैसे SBI">
-
  <label>Bank Logo Upload</label>
  <input type="file" id="bankLogoFile" accept="image/*">
-
  <label class="url-label">Bank Logo Direct Link</label>
  <input type="url" id="bankLogoUrl" placeholder="https://example.com/logo.png">
-
  <div class="preview" id="bankLogoPreview">Bank Logo Preview</div>
-
  <div class="grid2">
   <div>
    <label>डेमो Account के आखिरी 4 अंक</label>
@@ -125,36 +118,27 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
    <input type="number" id="bankBalance" min="0" placeholder="0">
   </div>
  </div>
-
  <div class="row">
   <button onclick="saveBank()">Save Bank</button>
   <button class="secondary" onclick="resetBankForm()">Clear</button>
  </div>
-
  <p class="note">ये केवल डेमो बैंक जानकारी है। किसी वास्तविक बैंक खाते से कनेक्शन नहीं है।</p>
  <hr>
  <h3>Added Banks</h3>
  <div id="bankAdminList"></div>
 </div>
 
-<!-- CHECK BALANCE -->
 <div class="card">
  <h3>Check Balance – Top Banner</h3>
-
  <label>Banner Title</label>
  <input type="text" id="cbTopTitle" placeholder="Check your bank balance">
-
  <label>Banner Subtitle</label>
  <input type="text" id="cbTopSubtitle" placeholder="अपने डेमो खाते का बैलेंस देखें">
-
  <label>Banner Image Upload</label>
  <input type="file" id="cbTopFile" accept="image/*">
-
  <label class="url-label">Banner Image Direct Link</label>
  <input type="url" id="cbTopUrl" placeholder="https://example.com/banner.png">
-
  <div class="preview" id="cbTopPreview">Top Banner Preview</div>
-
  <div class="grid2">
   <div>
    <label>Banner Height (px)</label>
@@ -165,18 +149,13 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
    <input type="color" id="cbTopBg" value="#5f259f">
   </div>
  </div>
-
  <hr>
  <h3>Check Balance – Bottom Banner</h3>
-
  <label>Banner Image Upload</label>
  <input type="file" id="cbBottomFile" accept="image/*">
-
  <label class="url-label">Banner Image Direct Link</label>
  <input type="url" id="cbBottomUrl" placeholder="https://example.com/banner.png">
-
  <div class="preview" id="cbBottomPreview">Bottom Banner Preview</div>
-
  <div class="grid2">
   <div>
    <label>Banner Width (%)</label>
@@ -187,150 +166,115 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
    <input type="number" id="cbBottomHeight" min="30" max="700" value="260">
   </div>
  </div>
-
  <label>Banner Background</label>
  <input type="color" id="cbBottomBg" value="#e9e1f4">
-
  <div class="row">
   <button onclick="saveCheckBalance()">Save Banner Settings</button>
   <button class="secondary" onclick="resetCheckBalance()">Reset</button>
  </div>
 </div>
 
-<!-- QR -->
 <div class="card">
  <h3>My QR Code – Settings</h3>
-
  <label>डेमो बैंक का नाम</label>
  <input type="text" id="qrBankName" placeholder="Demo Bank">
-
  <label>Account Label</label>
  <input type="text" id="qrBankLabel" placeholder="6416">
-
  <label>Bank Logo Upload</label>
  <input type="file" id="qrLogoFile" accept="image/*">
  <label class="url-label">Bank Logo Direct Link</label>
  <input type="url" id="qrLogoUrl" placeholder="https://example.com/bank.png">
  <div class="preview" id="qrLogoPreview">Bank Logo Preview</div>
-
  <hr>
  <label>Demo QR Image Upload</label>
  <input type="file" id="qrImageFile" accept="image/*">
  <label class="url-label">Demo QR Image Direct Link</label>
  <input type="url" id="qrImageUrl" placeholder="https://example.com/qr.png">
  <div class="preview" id="qrImagePreview">QR Image Preview</div>
-
  <label>डेमो UPI ID</label>
  <input type="text" id="qrUpiId" placeholder="demo@example">
-
  <div class="grid2">
   <div><label>QR Width (px)</label><input type="number" id="qrWidth" min="50" max="800"></div>
   <div><label>QR Height (px)</label><input type="number" id="qrHeight" min="50" max="800"></div>
   <div><label>Card Roundness</label><input type="number" id="qrRadius" min="0" max="100"></div>
   <div><label>QR Background</label><input type="color" id="qrBg" value="#ffffff"></div>
  </div>
-
  <label>Card Background</label>
  <input type="color" id="qrCardBg" value="#ffffff">
-
  <hr>
  <h3>UPI Lite Demo Settings</h3>
-
  <label>UPI Lite Title</label>
  <input type="text" id="liteTitle" placeholder="UPI Lite">
-
  <label>UPI Lite Subtitle</label>
  <input type="text" id="liteSubtitle" placeholder="Demo feature">
-
  <label>UPI Lite Image Upload</label>
  <input type="file" id="liteFile" accept="image/*">
-
  <label class="url-label">UPI Lite Image Direct Link</label>
  <input type="url" id="liteUrl" placeholder="https://example.com/lite.png">
-
  <div class="preview" id="litePreview">UPI Lite Preview</div>
-
  <div class="row">
   <button onclick="saveQR()">Save QR Settings</button>
   <button class="secondary" onclick="resetQR()">Reset</button>
  </div>
 </div>
 
-<!-- SELECTOR -->
 <div class="card">
  <h3>Section और Button चुनें</h3>
-
  <label>Section चुनें</label>
  <select id="groupSelect" onchange="loadItems()"></select>
-
  <label>Item चुनें</label>
  <select id="itemSelect" onchange="loadEditor()"></select>
-
  <p class="note">यहाँ Home के सभी ग्रुप, Sections और पाँचों Bottom Navigation आइटम मिलेंगे।</p>
 </div>
 
-<!-- EDITOR -->
 <div class="card" id="editorCard">
  <h3>Item Editor</h3>
-
  <label>नाम / Text</label>
  <input type="text" id="itemName" placeholder="नाम लिखें">
-
  <label>Emoji</label>
  <input type="text" id="itemEmoji" placeholder="जैसे 📱">
-
  <label>Image Upload</label>
  <input type="file" id="itemFile" accept="image/*">
-
  <label class="url-label">Image Direct Link</label>
  <input type="url" id="itemUrl" placeholder="https://example.com/image.png">
-
  <div class="preview" id="itemPreview">Image Preview</div>
-
  <div class="row">
   <button class="secondary" onclick="removeItemImage()">Remove Image</button>
   <button class="secondary" onclick="resetEditor()">Reset Editor</button>
  </div>
-
  <hr>
  <h3>Size Customization</h3>
  <p class="note">स्लाइडर खींचकर आकार बदलो। नीचे संख्या भी दिखाई देगी।</p>
-
  <label>Width – चौड़ाई</label>
  <div class="range-line">
   <input type="range" id="widthRange" min="0" max="300" value="0">
   <span class="range-value" id="widthValue">Auto</span>
  </div>
  <input type="number" id="itemWidth" min="0" max="600" placeholder="Auto">
-
  <label>Height – ऊँचाई</label>
  <div class="range-line">
   <input type="range" id="heightRange" min="0" max="300" value="0">
   <span class="range-value" id="heightValue">Auto</span>
  </div>
  <input type="number" id="itemHeight" min="0" max="600" placeholder="Auto">
-
  <label>Corner Roundness</label>
  <div class="range-line">
   <input type="range" id="radiusRange" min="0" max="100" value="9">
   <span class="range-value" id="radiusValue">9</span>
  </div>
  <input type="number" id="itemRadius" min="0" max="200" placeholder="9">
-
  <label>Skew / तिरछापन</label>
  <div class="range-line">
   <input type="range" id="skewRange" min="-45" max="45" value="0">
   <span class="range-value" id="skewValue">0°</span>
  </div>
  <input type="number" id="itemSkew" min="-60" max="60" placeholder="0">
-
  <label>Text Size</label>
  <div class="range-line">
   <input type="range" id="textRange" min="8" max="40" value="13">
   <span class="range-value" id="textValue">13</span>
  </div>
  <input type="number" id="itemTextSize" min="6" max="80" placeholder="13">
-
  <div class="grid2">
   <div>
    <label>Text Color</label>
@@ -341,7 +285,6 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
    <input type="color" id="itemBg" value="#f1eafa">
   </div>
  </div>
-
  <hr>
  <h3>Screen Size Test</h3>
  <label>मोबाइल स्क्रीन चुनें</label>
@@ -352,7 +295,6 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
   <option value="430">Extra Large – 430px</option>
   <option value="500">टैबलेट जैसा – 500px</option>
  </select>
-
  <div class="device-preview">
   <div class="device-screen" id="deviceScreen" style="width:100%">
    <div class="demo-item" id="demoItem">
@@ -362,43 +304,34 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
   </div>
   <div class="device-label" id="deviceLabel">390px Preview</div>
  </div>
-
  <div class="row">
   <button onclick="saveItem()">Save Changes</button>
   <button class="secondary" onclick="loadEditor()">Undo Changes</button>
  </div>
-
  <p class="status" id="saveStatus"></p>
 </div>
 
-<!-- ADD NEW -->
 <div class="card">
  <h3>नया Button / Banner / Section</h3>
-
  <label>क्या जोड़ना है?</label>
  <select id="addType">
   <option value="button">Button</option>
   <option value="banner">Banner</option>
   <option value="section">नया Section</option>
  </select>
-
  <label>नाम</label>
  <input type="text" id="newName" placeholder="नाम लिखें">
-
  <label>Emoji</label>
  <input type="text" id="newEmoji" placeholder="जैसे 🎁">
-
  <button style="margin-top:12px;width:100%" onclick="addNew()">Add करें</button>
 </div>
 
-<!-- ITEM LIST -->
 <div class="card">
  <h3>Items की सूची</h3>
  <div class="item-list" id="itemList"></div>
  <p class="note">Edit से बदलाव करें और Delete से Item हटाएँ।</p>
 </div>
 
-<!-- SAVE -->
 <div class="card">
  <h3>Save और Sync</h3>
  <button onclick="saveAll()" style="width:100%">Save All Changes</button>
@@ -470,18 +403,77 @@ function saveConfig(){
  }
 }
 
-/* DATABASE */
+/* DATABASE - ONLY REPAIRED PART */
 
 function openDB(){
  return new Promise((resolve,reject)=>{
-  const r=indexedDB.open(DB,1);
-  r.onupgradeneeded=()=>{
-   if(!r.result.objectStoreNames.contains("images")){
-    r.result.createObjectStore("images");
+
+  if(!window.indexedDB){
+   reject(new Error("इस Browser में IndexedDB उपलब्ध नहीं है।"));
+   return;
+  }
+
+  // मौजूदा Database खोलें
+  const request=indexedDB.open(DB);
+
+  request.onerror=()=>{
+   reject(request.error||new Error("Database नहीं खुला।"));
+  };
+
+  // पहली बार Database बन रहा हो तो Store बनाएँ
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+
+   if(!db.objectStoreNames.contains("images")){
+    db.createObjectStore("images");
    }
   };
-  r.onsuccess=()=>resolve(r.result);
-  r.onerror=()=>reject(r.error);
+
+  request.onsuccess=()=>{
+   const db=request.result;
+
+   // Store पहले से मौजूद है
+   if(db.objectStoreNames.contains("images")){
+    db.onversionchange=()=>db.close();
+    resolve(db);
+    return;
+   }
+
+   // Store नहीं है, इसलिए Database Version बढ़ाएँ
+   const newVersion=db.version+1;
+   db.close();
+
+   const upgradeRequest=indexedDB.open(DB,newVersion);
+
+   upgradeRequest.onupgradeneeded=()=>{
+    const upgradedDB=upgradeRequest.result;
+
+    if(!upgradedDB.objectStoreNames.contains("images")){
+     upgradedDB.createObjectStore("images");
+    }
+   };
+
+   upgradeRequest.onsuccess=()=>{
+    const upgradedDB=upgradeRequest.result;
+
+    if(!upgradedDB.objectStoreNames.contains("images")){
+     upgradedDB.close();
+     reject(new Error("Images Store नहीं बन पाया।"));
+     return;
+    }
+
+    upgradedDB.onversionchange=()=>upgradedDB.close();
+    resolve(upgradedDB);
+   };
+
+   upgradeRequest.onerror=()=>{
+    reject(upgradeRequest.error||new Error("Database Upgrade नहीं हुआ।"));
+   };
+
+   upgradeRequest.onblocked=()=>{
+    console.warn("Database Upgrade रुका हुआ है। दूसरे खुले Admin टैब बंद करें।");
+   };
+  };
  });
 }
 
@@ -587,7 +579,7 @@ function clearProfile(){
  saveConfig();
 }
 
-/* BANKS - UPDATED */
+/* BANKS */
 
 function banks(){
  config.checkBalance=config.checkBalance||{};
@@ -596,7 +588,6 @@ function banks(){
  return config.checkBalance.banks;
 }
 
-/* बैंक की फोटो को छोटा करके Data URL में बदलना */
 function readBankImage(file){
  return new Promise((resolve,reject)=>{
   if(!file){
@@ -649,9 +640,7 @@ function readBankImage(file){
 
 function resetBankForm(){
  editingBankIndex=-1;
-
  ["bankName","bankIcon","bankLast4","bankBalance","bankLogoUrl","bankLogoFile"].forEach(id=>$(id).value="");
-
  showPreview("","bankLogoPreview","Bank Logo Preview");
 }
 
@@ -673,10 +662,8 @@ async function saveBank(){
 
  try{
   config.bankImages=config.bankImages||{};
-
   const file=$("bankLogoFile").files[0];
   const url=$("bankLogoUrl").value.trim();
-
   let image="";
 
   if(file){
@@ -716,7 +703,6 @@ async function saveBank(){
    resetBankForm();
    alert("बैंक सफलतापूर्वक सेव हो गया।");
   }
-
  }catch(e){
   alert(e.message||"Bank सेव नहीं हुआ।");
  }
@@ -725,40 +711,28 @@ async function saveBank(){
 async function editBank(i){
  const b=banks()[i];
  if(!b)return;
-
  editingBankIndex=i;
  config.bankImages=config.bankImages||{};
-
  const image=b.image||config.bankImages[b.name]||"";
-
  $("bankName").value=b.name||"";
  $("bankIcon").value=b.icon||"";
  $("bankLast4").value=b.last4||"0000";
  $("bankBalance").value=b.balance||0;
-
  $("bankLogoUrl").value=
-  image.startsWith("data:")||/^https?:\/\//i.test(image)
-  ?image:"";
-
+  image.startsWith("data:")||/^https?:\/\//i.test(image)?image:"";
  $("bankLogoFile").value="";
-
  showPreview(await getImage(image),"bankLogoPreview","Bank Logo Preview");
-
  $("bankName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 async function deleteBank(i){
  if(!confirm("क्या यह बैंक हटाना है?"))return;
-
  const b=banks()[i];
-
  if(b&&b.name){
   config.bankImages=config.bankImages||{};
   delete config.bankImages[b.name];
  }
-
  banks().splice(i,1);
-
  saveConfig();
  await renderBankAdmin();
  resetBankForm();
@@ -767,21 +741,16 @@ async function deleteBank(i){
 async function renderBankAdmin(){
  const list=banks();
  config.bankImages=config.bankImages||{};
-
  $("bankCount").textContent=list.length+" Banks";
-
  const root=$("bankAdminList");
  root.innerHTML="";
 
  for(let i=0;i<list.length;i++){
   const b=list[i];
-
   const row=document.createElement("div");
   row.className="bank-admin-item";
-
   const logo=document.createElement("div");
   logo.className="bank-admin-logo";
-
   const image=b.image||config.bankImages[b.name]||"";
   const src=await getImage(image);
 
@@ -797,7 +766,6 @@ async function renderBankAdmin(){
   const info=document.createElement("div");
   info.className="bank-admin-info";
   info.textContent=b.name||"Demo Bank";
-
   const small=document.createElement("small");
   small.textContent="•••• "+(b.last4||"0000")+" | ₹"+Number(b.balance||0).toLocaleString("en-IN");
   info.appendChild(small);
@@ -816,9 +784,7 @@ async function renderBankAdmin(){
   root.appendChild(row);
  }
 
- if(!list.length){
-  root.textContent="अभी कोई बैंक नहीं जोड़ा गया है।";
- }
+ if(!list.length)root.textContent="अभी कोई बैंक नहीं जोड़ा गया है।";
 }
 
 /* CHECK BALANCE */
@@ -827,19 +793,15 @@ async function loadCheckBalance(){
  const s=config.checkBalance||{};
  const t=s.topBanner||{};
  const b=s.bottomBanner||{};
-
  $("cbTopTitle").value=t.title||"";
  $("cbTopSubtitle").value=t.subtitle||"";
  $("cbTopHeight").value=t.height||83;
  $("cbTopBg").value=t.background||"#5f259f";
-
  $("cbBottomWidth").value=b.width||100;
  $("cbBottomHeight").value=b.height||260;
  $("cbBottomBg").value=b.background||"#e9e1f4";
-
  $("cbTopUrl").value=/^https?:\/\//i.test(t.image||"")?t.image:"";
  $("cbBottomUrl").value=/^https?:\/\//i.test(b.image||"")?b.image:"";
-
  showPreview(await getImage(t.image),"cbTopPreview","Top Banner Preview");
  showPreview(await getImage(b.image),"cbBottomPreview","Bottom Banner Preview");
 }
@@ -849,7 +811,6 @@ async function saveCheckBalance(){
   config.checkBalance=config.checkBalance||{};
   const oldT=config.checkBalance.topBanner||{};
   const oldB=config.checkBalance.bottomBanner||{};
-
   config.checkBalance.topBanner={
    title:$("cbTopTitle").value.trim(),
    subtitle:$("cbTopSubtitle").value.trim(),
@@ -857,14 +818,12 @@ async function saveCheckBalance(){
    height:Math.max(30,Number($("cbTopHeight").value)||83),
    background:$("cbTopBg").value
   };
-
   config.checkBalance.bottomBanner={
    image:await fileOrUrl("cbBottomFile","cbBottomUrl",oldB.image),
    width:Math.min(100,Math.max(10,Number($("cbBottomWidth").value)||100)),
    height:Math.max(30,Number($("cbBottomHeight").value)||260),
    background:$("cbBottomBg").value
   };
-
   saveConfig();
   alert("Check Balance Banner Settings सेव हो गईं।");
  }catch(e){alert(e.message||"सेटिंग सेव नहीं हुई।")}
@@ -872,12 +831,9 @@ async function saveCheckBalance(){
 
 async function resetCheckBalance(){
  if(!confirm("Banner Settings Reset करें?"))return;
-
  config.checkBalance.topBanner={};
  config.checkBalance.bottomBanner={};
-
  ["cbTopFile","cbBottomFile","cbTopUrl","cbBottomUrl"].forEach(id=>$(id).value="");
-
  await loadCheckBalance();
  saveConfig();
 }
@@ -886,24 +842,19 @@ async function resetCheckBalance(){
 
 async function loadQR(){
  const q=config.qr;
-
  $("qrBankName").value=q.bankName||"";
  $("qrBankLabel").value=q.bankLabel||"";
  $("qrUpiId").value=q.upiId||"";
-
  $("qrWidth").value=q.width||390;
  $("qrHeight").value=q.height||390;
  $("qrRadius").value=q.radius??35;
  $("qrBg").value=q.bg||"#ffffff";
  $("qrCardBg").value=q.cardBg||"#ffffff";
-
  $("liteTitle").value=q.liteTitle||"";
  $("liteSubtitle").value=q.liteSubtitle||"";
-
  $("qrLogoUrl").value=/^https?:\/\//i.test(q.bankLogo||"")?q.bankLogo:"";
  $("qrImageUrl").value=/^https?:\/\//i.test(q.image||"")?q.image:"";
  $("liteUrl").value=/^https?:\/\//i.test(q.liteImage||"")?q.liteImage:"";
-
  showPreview(await getImage(q.bankLogo),"qrLogoPreview","Bank Logo Preview");
  showPreview(await getImage(q.image),"qrImagePreview","QR Image Preview");
  showPreview(await getImage(q.liteImage),"litePreview","UPI Lite Preview");
@@ -912,26 +863,19 @@ async function loadQR(){
 async function saveQR(){
  try{
   const q=config.qr;
-
   q.bankName=$("qrBankName").value.trim();
   q.bankLabel=$("qrBankLabel").value.trim();
-
   q.bankLogo=await fileOrUrl("qrLogoFile","qrLogoUrl",q.bankLogo);
   q.image=await fileOrUrl("qrImageFile","qrImageUrl",q.image);
-
   q.upiId=$("qrUpiId").value.trim();
-
   q.width=Math.max(50,Number($("qrWidth").value)||390);
   q.height=Math.max(50,Number($("qrHeight").value)||390);
   q.radius=Math.max(0,Number($("qrRadius").value)||0);
-
   q.bg=$("qrBg").value;
   q.cardBg=$("qrCardBg").value;
-
   q.liteTitle=$("liteTitle").value.trim();
   q.liteSubtitle=$("liteSubtitle").value.trim();
   q.liteImage=await fileOrUrl("liteFile","liteUrl",q.liteImage);
-
   saveConfig();
   alert("QR Settings सेव हो गईं।");
  }catch(e){alert(e.message||"QR सेटिंग सेव नहीं हुई।")}
@@ -939,11 +883,8 @@ async function saveQR(){
 
 async function resetQR(){
  if(!confirm("QR Settings Reset करें?"))return;
-
  config.qr=clone(defaultData.qr);
-
  ["qrLogoFile","qrImageFile","liteFile","qrLogoUrl","qrImageUrl","liteUrl"].forEach(id=>$(id).value="");
-
  await loadQR();
  saveConfig();
 }
@@ -952,64 +893,51 @@ async function resetQR(){
 
 function getList(){
  const v=$("groupSelect").value;
-
  if(v.startsWith("g_"))return config.groups[Number(v.slice(2))].buttons;
  if(v.startsWith("s_"))return config.sections;
  if(v==="navigation")return config.navigation;
-
  return [];
 }
 
 function setup(){
  const select=$("groupSelect");
  const previous=select.value;
-
  select.innerHTML="";
-
  config.groups.forEach((g,i)=>{
   const o=document.createElement("option");
   o.value="g_"+i;
   o.textContent=g.title;
   select.appendChild(o);
  });
-
  config.sections.forEach((g,i)=>{
   const o=document.createElement("option");
   o.value="s_"+i;
   o.textContent=g[0];
   select.appendChild(o);
  });
-
  const nav=document.createElement("option");
  nav.value="navigation";
  nav.textContent="Bottom Navigation";
  select.appendChild(nav);
-
- if(previous&&[...select.options].some(o=>o.value===previous)){
-  select.value=previous;
- }
-
+ if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
  loadItems();
 }
 
 function loadItems(){
  const select=$("itemSelect");
  select.innerHTML="";
-
  getList().forEach((item,i)=>{
   const o=document.createElement("option");
   o.value=String(i);
   o.textContent=item[0]||"Item "+(i+1);
   select.appendChild(o);
  });
-
  if($("groupSelect").value.startsWith("g_")){
   const o=document.createElement("option");
   o.value="banner";
   o.textContent="Banner List";
   select.appendChild(o);
  }
-
  loadEditor();
  renderList();
 }
@@ -1031,13 +959,11 @@ const rangePairs=[
 
 rangePairs.forEach(([rangeId,inputId,valueId,unit])=>{
  const range=$(rangeId),input=$(inputId),value=$(valueId);
-
  range.addEventListener("input",()=>{
   input.value=range.value;
   value.textContent=range.value+unit;
   updateDevicePreview();
  });
-
  input.addEventListener("input",()=>{
   let n=Number(input.value);
   if(!Number.isFinite(n))return;
@@ -1059,16 +985,12 @@ function setRange(rangeId,inputId,valueId,n,unit){
 
 async function loadEditor(){
  const v=$("itemSelect").value;
-
  currentImageId="";
  currentImageRemoved=false;
-
  ["itemName","itemEmoji","itemUrl","itemWidth","itemHeight","itemRadius","itemSkew","itemTextSize"].forEach(id=>$(id).value="");
-
  $("itemFile").value="";
  $("itemTextColor").value="#333333";
  $("itemBg").value="#f1eafa";
-
  showPreview("","itemPreview");
 
  if(v==="banner"){
@@ -1086,13 +1008,11 @@ async function loadEditor(){
 
  $("itemName").value=item[0]||"";
  $("itemEmoji").value=item[1]||"";
-
  setRange("widthRange","itemWidth","widthValue",item.width||0,"px");
  setRange("heightRange","itemHeight","heightValue",item.height||0,"px");
  setRange("radiusRange","itemRadius","radiusValue",item.radius||0,"px");
  setRange("skewRange","itemSkew","skewValue",item.skew||0,"°");
  setRange("textRange","itemTextSize","textValue",item.textSize||13,"px");
-
  $("itemTextColor").value=item.textColor||"#333333";
  $("itemBg").value=item.bg||"#f1eafa";
 
@@ -1105,7 +1025,6 @@ async function loadEditor(){
    showPreview(await getImage(item[2]),"itemPreview");
   }
  }
-
  updateDevicePreview();
 }
 
@@ -1114,7 +1033,6 @@ async function loadEditor(){
 $("itemFile").addEventListener("change",async e=>{
  const f=e.target.files[0];
  if(!f)return;
-
  try{
   currentImageId=await storeImage(f);
   currentImageRemoved=false;
@@ -1129,9 +1047,7 @@ $("itemFile").addEventListener("change",async e=>{
 $("itemUrl").addEventListener("input",()=>{
  currentImageId="";
  currentImageRemoved=false;
- if($("itemUrl").value.trim()){
-  showPreview($("itemUrl").value.trim(),"itemPreview");
- }
+ if($("itemUrl").value.trim())showPreview($("itemUrl").value.trim(),"itemPreview");
  updateDevicePreview();
 });
 
@@ -1149,29 +1065,22 @@ function removeItemImage(){
 async function updateDevicePreview(){
  const width=Number($("deviceSelect").value)||390;
  const screen=$("deviceScreen");
-
  screen.style.width=Math.min(width,500)+"px";
  $("deviceLabel").textContent=width+"px Screen Preview";
-
  const icon=$("demoIcon");
  const text=$("demoText");
-
  text.textContent=$("itemName").value||"Button Name";
  text.style.fontSize=(Number($("itemTextSize").value)||13)+"px";
  text.style.color=$("itemTextColor").value;
-
  icon.style.width=(Number($("itemWidth").value)||66)+"px";
  icon.style.height=(Number($("itemHeight").value)||43)+"px";
  icon.style.borderRadius=(Number($("itemRadius").value)||9)+"px";
  icon.style.background=$("itemBg").value;
  icon.style.transform="skew("+(Number($("itemSkew").value)||0)+"deg)";
-
  icon.innerHTML="";
-
  let src="";
  if(currentImageId)src=await getImage(currentImageId);
  else if($("itemUrl").value.trim())src=$("itemUrl").value.trim();
-
  if(src){
   const img=document.createElement("img");
   img.src=src;
@@ -1179,7 +1088,6 @@ async function updateDevicePreview(){
  }else{
   icon.textContent=$("itemEmoji").value||"📱";
  }
-
  $("demoItem").style.maxWidth="100%";
 }
 
@@ -1191,7 +1099,6 @@ async function updateDevicePreview(){
 
 async function saveItem(){
  const v=$("itemSelect").value;
-
  if(v==="banner"){
   const i=Number($("groupSelect").value.slice(2));
   config.groups[i].banners=$("itemName").value.split("|").map(x=>x.trim()).filter(Boolean);
@@ -1200,15 +1107,11 @@ async function saveItem(){
   $("saveStatus").textContent="Banner List सेव हो गई।";
   return;
  }
-
  const item=selectedItem();
  if(!item)return;
-
  item[0]=$("itemName").value.trim();
  item[1]=$("itemEmoji").value.trim();
-
  const url=$("itemUrl").value.trim();
-
  if(currentImageRemoved){
   item[2]="";
  }else if(currentImageId){
@@ -1216,7 +1119,6 @@ async function saveItem(){
  }else if(url){
   item[2]=url;
  }
-
  item.width=Number($("itemWidth").value)||0;
  item.height=Number($("itemHeight").value)||0;
  item.radius=Number($("itemRadius").value)||0;
@@ -1224,7 +1126,6 @@ async function saveItem(){
  item.textSize=Number($("itemTextSize").value)||0;
  item.textColor=$("itemTextColor").value;
  item.bg=$("itemBg").value;
-
  if(saveConfig()){
   $("saveStatus").textContent="Item सेव हो गया।";
   renderList();
@@ -1241,25 +1142,18 @@ function addNew(){
  const type=$("addType").value;
  const name=$("newName").value.trim();
  const emoji=$("newEmoji").value.trim();
-
  if(!name)return alert("पहले नाम लिखें।");
-
  if(type==="button"){
-  if(!$("groupSelect").value.startsWith("g_")){
-   return alert("Button जोड़ने के लिए Group चुनें।");
-  }
+  if(!$("groupSelect").value.startsWith("g_"))return alert("Button जोड़ने के लिए Group चुनें।");
   config.groups[Number($("groupSelect").value.slice(2))].buttons.push([name,emoji||"✨"]);
  }
  else if(type==="banner"){
-  if(!$("groupSelect").value.startsWith("g_")){
-   return alert("Banner जोड़ने के लिए Group चुनें।");
-  }
+  if(!$("groupSelect").value.startsWith("g_"))return alert("Banner जोड़ने के लिए Group चुनें।");
   config.groups[Number($("groupSelect").value.slice(2))].banners.push(name);
  }
  else{
   config.sections.push([name,emoji||"✨"]);
  }
-
  saveConfig();
  $("newName").value="";
  $("newEmoji").value="";
@@ -1271,25 +1165,20 @@ function addNew(){
 function renderList(){
  const root=$("itemList");
  root.innerHTML="";
-
  const list=getList();
 
  list.forEach((item,i)=>{
   const row=document.createElement("div");
   row.className="item";
-
   const thumb=document.createElement("div");
   thumb.className="thumb";
   thumb.textContent=item[1]||"✨";
-
   const info=document.createElement("div");
   info.className="info";
   info.textContent=item[0]||"Unnamed";
-
   const small=document.createElement("small");
   small.textContent="Item "+(i+1);
   info.appendChild(small);
-
   const edit=document.createElement("button");
   edit.className="small";
   edit.textContent="Edit";
@@ -1298,7 +1187,6 @@ function renderList(){
    loadEditor();
    $("editorCard").scrollIntoView({behavior:"smooth",block:"start"});
   };
-
   const del=document.createElement("button");
   del.className="small danger";
   del.textContent="Delete";
@@ -1308,7 +1196,6 @@ function renderList(){
    saveConfig();
    loadItems();
   };
-
   row.append(thumb,info,edit,del);
   root.appendChild(row);
  });
@@ -1316,11 +1203,9 @@ function renderList(){
  if($("groupSelect").value.startsWith("g_")){
   const row=document.createElement("div");
   row.className="item";
-
   const info=document.createElement("div");
   info.className="info";
   info.textContent="Banner List";
-
   const edit=document.createElement("button");
   edit.className="small";
   edit.textContent="Edit";
@@ -1329,14 +1214,11 @@ function renderList(){
    loadEditor();
    $("editorCard").scrollIntoView({behavior:"smooth"});
   };
-
   row.append(info,edit);
   root.appendChild(row);
  }
 
- if(!root.children.length){
-  root.textContent="इस Section में अभी कोई Item नहीं है।";
- }
+ if(!root.children.length)root.textContent="इस Section में अभी कोई Item नहीं है।";
 }
 
 /* SAVE AND REFRESH */
