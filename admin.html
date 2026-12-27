@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -403,27 +402,27 @@ function saveConfig(){
  }
 }
 
-/* DATABASE - ONLY REPAIRED PART */
+/* DATABASE */
 
 function openDB(){
  return new Promise((resolve,reject)=>{
-
   if(!window.indexedDB){
    reject(new Error("इस Browser में IndexedDB उपलब्ध नहीं है।"));
    return;
   }
 
-  // मौजूदा Database खोलें
   const request=indexedDB.open(DB);
 
   request.onerror=()=>{
    reject(request.error||new Error("Database नहीं खुला।"));
   };
 
-  // पहली बार Database बन रहा हो तो Store बनाएँ
+  request.onblocked=()=>{
+   reject(new Error("Database दूसरे खुले टैब के कारण रुका है। दूसरे Admin टैब बंद करके फिर कोशिश करें।"));
+  };
+
   request.onupgradeneeded=()=>{
    const db=request.result;
-
    if(!db.objectStoreNames.contains("images")){
     db.createObjectStore("images");
    }
@@ -432,14 +431,12 @@ function openDB(){
   request.onsuccess=()=>{
    const db=request.result;
 
-   // Store पहले से मौजूद है
    if(db.objectStoreNames.contains("images")){
     db.onversionchange=()=>db.close();
     resolve(db);
     return;
    }
 
-   // Store नहीं है, इसलिए Database Version बढ़ाएँ
    const newVersion=db.version+1;
    db.close();
 
@@ -447,7 +444,6 @@ function openDB(){
 
    upgradeRequest.onupgradeneeded=()=>{
     const upgradedDB=upgradeRequest.result;
-
     if(!upgradedDB.objectStoreNames.contains("images")){
      upgradedDB.createObjectStore("images");
     }
@@ -471,7 +467,7 @@ function openDB(){
    };
 
    upgradeRequest.onblocked=()=>{
-    console.warn("Database Upgrade रुका हुआ है। दूसरे खुले Admin टैब बंद करें।");
+    console.warn("Database Upgrade रुका हुआ है। दूसरे खुले टैब बंद करें।");
    };
   };
  });
@@ -479,74 +475,142 @@ function openDB(){
 
 async function storeImage(file){
  if(!file)return "";
- if(!file.type.startsWith("image/"))throw new Error("कृपया Image File चुनें।");
+ if(!file.type.startsWith("image/")){
+  throw new Error("कृपया Image File चुनें।");
+ }
 
  const db=await openDB();
  const id="img_"+Date.now()+"_"+Math.random().toString(36).slice(2,9);
 
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction("images","readwrite");
-  tx.objectStore("images").put({blob:file},id);
-  tx.oncomplete=()=>{db.close();resolve(id)};
-  tx.onerror=()=>{db.close();reject(tx.error)};
+  let finished=false;
+
+  const finish=(error)=>{
+   if(finished)return;
+   finished=true;
+   db.close();
+   if(error)reject(error);
+   else resolve(id);
+  };
+
+  try{
+   const tx=db.transaction("images","readwrite");
+   tx.objectStore("images").put({blob:file},id);
+   tx.oncomplete=()=>finish();
+   tx.onerror=()=>finish(tx.error||new Error("Image सेव नहीं हुई।"));
+   tx.onabort=()=>finish(tx.error||new Error("Image सेव करने की प्रक्रिया रुक गई।"));
+  }catch(e){
+   finish(e);
+  }
  });
 }
 
 async function getImage(id){
  if(!id)return "";
- if(/^https?:\/\//i.test(id)||id.startsWith("data:"))return id;
+ if(typeof id!=="string")return "";
+ if(/^https?:\/\//i.test(id)||id.startsWith("data:")||id.startsWith("blob:")){
+  return id;
+ }
 
  try{
   const db=await openDB();
+
   return await new Promise(resolve=>{
-   const tx=db.transaction("images","readonly");
-   const r=tx.objectStore("images").get(id);
-   r.onsuccess=()=>{
-    const v=r.result;
-    const blob=v?.blob||v?.data||v;
-    let url="";
-    if(blob instanceof Blob)url=URL.createObjectURL(blob);
-    else if(typeof blob==="string")url=blob;
+   let finished=false;
+
+   const finish=(value)=>{
+    if(finished)return;
+    finished=true;
     db.close();
-    resolve(url);
+    resolve(value||"");
    };
-   r.onerror=()=>{db.close();resolve("")};
+
+   try{
+    const tx=db.transaction("images","readonly");
+    const r=tx.objectStore("images").get(id);
+
+    r.onsuccess=()=>{
+     const v=r.result;
+     const blob=v?.blob||v?.data||v;
+     let url="";
+
+     if(blob instanceof Blob){
+      url=URL.createObjectURL(blob);
+     }else if(typeof blob==="string"){
+      url=blob;
+     }
+
+     finish(url);
+    };
+
+    r.onerror=()=>finish("");
+    tx.onabort=()=>finish("");
+   }catch(e){
+    finish("");
+   }
   });
- }catch(e){return ""}
+ }catch(e){
+  return "";
+ }
 }
 
+/* FIXED IMAGE PREVIEW */
+
 function showPreview(url,el,emptyText="Image Preview"){
+ if(typeof el==="string"){
+  el=$(el);
+ }
+
+ if(!el)return;
+
  el.innerHTML="";
+
  if(!url){
   el.textContent=emptyText;
   return;
  }
+
  const img=document.createElement("img");
+ img.alt=emptyText;
  img.src=url;
- img.onerror=()=>{el.textContent="Image Load नहीं हुई।"};
+
+ img.onerror=()=>{
+  el.innerHTML="";
+  el.textContent="Image Load नहीं हुई।";
+ };
+
  el.appendChild(img);
 }
 
 async function fileOrUrl(fileId,urlId,oldValue){
  const file=$(fileId).files[0];
  const url=$(urlId).value.trim();
+
  if(file)return await storeImage(file);
  if(url)return url;
+
  return oldValue||"";
 }
 
 function setPreviewBinding(fileId,urlId,previewId,emptyText){
- const f=$(fileId),u=$(urlId),p=$(previewId);
+ const f=$(fileId);
+ const u=$(urlId);
+ const p=$(previewId);
 
  f.addEventListener("change",()=>{
   const file=f.files[0];
   if(!file)return;
+
   u.value="";
   showPreview(URL.createObjectURL(file),p,emptyText);
  });
 
  u.addEventListener("input",()=>{
-  if(u.value.trim())showPreview(u.value.trim(),p,emptyText);
+  if(u.value.trim()){
+   showPreview(u.value.trim(),p,emptyText);
+  }else{
+   showPreview("",p,emptyText);
+  }
  });
 }
 
@@ -565,10 +629,17 @@ function setPreviewBinding(fileId,urlId,previewId,emptyText){
 async function saveProfile(){
  try{
   const v=await fileOrUrl("profileFile","profileUrl",config.profileImage);
-  if(!v)return alert("पहले फोटो अपलोड करें या लिंक डालें।");
+
+  if(!v){
+   alert("पहले फोटो अपलोड करें या लिंक डालें।");
+   return;
+  }
+
   config.profileImage=v;
   saveConfig();
- }catch(e){alert(e.message||"Image सेव नहीं हुई।")}
+ }catch(e){
+  alert(e.message||"Image सेव नहीं हुई।");
+ }
 }
 
 function clearProfile(){
@@ -640,7 +711,11 @@ function readBankImage(file){
 
 function resetBankForm(){
  editingBankIndex=-1;
- ["bankName","bankIcon","bankLast4","bankBalance","bankLogoUrl","bankLogoFile"].forEach(id=>$(id).value="");
+
+ ["bankName","bankIcon","bankLast4","bankBalance","bankLogoUrl","bankLogoFile"].forEach(id=>{
+  $(id).value="";
+ });
+
  showPreview("","bankLogoPreview","Bank Logo Preview");
 }
 
@@ -662,6 +737,7 @@ async function saveBank(){
 
  try{
   config.bankImages=config.bankImages||{};
+
   const file=$("bankLogoFile").files[0];
   const url=$("bankLogoUrl").value.trim();
   let image="";
@@ -711,28 +787,39 @@ async function saveBank(){
 async function editBank(i){
  const b=banks()[i];
  if(!b)return;
+
  editingBankIndex=i;
  config.bankImages=config.bankImages||{};
+
  const image=b.image||config.bankImages[b.name]||"";
+
  $("bankName").value=b.name||"";
  $("bankIcon").value=b.icon||"";
  $("bankLast4").value=b.last4||"0000";
  $("bankBalance").value=b.balance||0;
+
  $("bankLogoUrl").value=
   image.startsWith("data:")||/^https?:\/\//i.test(image)?image:"";
+
  $("bankLogoFile").value="";
+
  showPreview(await getImage(image),"bankLogoPreview","Bank Logo Preview");
+
  $("bankName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 async function deleteBank(i){
  if(!confirm("क्या यह बैंक हटाना है?"))return;
+
  const b=banks()[i];
+
  if(b&&b.name){
   config.bankImages=config.bankImages||{};
   delete config.bankImages[b.name];
  }
+
  banks().splice(i,1);
+
  saveConfig();
  await renderBankAdmin();
  resetBankForm();
@@ -740,24 +827,33 @@ async function deleteBank(i){
 
 async function renderBankAdmin(){
  const list=banks();
+
  config.bankImages=config.bankImages||{};
+
  $("bankCount").textContent=list.length+" Banks";
+
  const root=$("bankAdminList");
  root.innerHTML="";
 
  for(let i=0;i<list.length;i++){
   const b=list[i];
+
   const row=document.createElement("div");
   row.className="bank-admin-item";
+
   const logo=document.createElement("div");
   logo.className="bank-admin-logo";
+
   const image=b.image||config.bankImages[b.name]||"";
   const src=await getImage(image);
 
   if(src){
    const im=document.createElement("img");
    im.src=src;
-   im.onerror=()=>{logo.textContent=b.icon||"🏦"};
+   im.onerror=()=>{
+    logo.innerHTML="";
+    logo.textContent=b.icon||"🏦";
+   };
    logo.appendChild(im);
   }else{
    logo.textContent=b.icon||"🏦";
@@ -766,8 +862,10 @@ async function renderBankAdmin(){
   const info=document.createElement("div");
   info.className="bank-admin-info";
   info.textContent=b.name||"Demo Bank";
+
   const small=document.createElement("small");
   small.textContent="•••• "+(b.last4||"0000")+" | ₹"+Number(b.balance||0).toLocaleString("en-IN");
+
   info.appendChild(small);
 
   const edit=document.createElement("button");
@@ -784,7 +882,9 @@ async function renderBankAdmin(){
   root.appendChild(row);
  }
 
- if(!list.length)root.textContent="अभी कोई बैंक नहीं जोड़ा गया है।";
+ if(!list.length){
+  root.textContent="अभी कोई बैंक नहीं जोड़ा गया है।";
+ }
 }
 
 /* CHECK BALANCE */
@@ -793,15 +893,19 @@ async function loadCheckBalance(){
  const s=config.checkBalance||{};
  const t=s.topBanner||{};
  const b=s.bottomBanner||{};
+
  $("cbTopTitle").value=t.title||"";
  $("cbTopSubtitle").value=t.subtitle||"";
  $("cbTopHeight").value=t.height||83;
  $("cbTopBg").value=t.background||"#5f259f";
+
  $("cbBottomWidth").value=b.width||100;
  $("cbBottomHeight").value=b.height||260;
  $("cbBottomBg").value=b.background||"#e9e1f4";
+
  $("cbTopUrl").value=/^https?:\/\//i.test(t.image||"")?t.image:"";
  $("cbBottomUrl").value=/^https?:\/\//i.test(b.image||"")?b.image:"";
+
  showPreview(await getImage(t.image),"cbTopPreview","Top Banner Preview");
  showPreview(await getImage(b.image),"cbBottomPreview","Bottom Banner Preview");
 }
@@ -809,31 +913,43 @@ async function loadCheckBalance(){
 async function saveCheckBalance(){
  try{
   config.checkBalance=config.checkBalance||{};
+
   const oldT=config.checkBalance.topBanner||{};
   const oldB=config.checkBalance.bottomBanner||{};
+
   config.checkBalance.topBanner={
    title:$("cbTopTitle").value.trim(),
    subtitle:$("cbTopSubtitle").value.trim(),
    image:await fileOrUrl("cbTopFile","cbTopUrl",oldT.image),
-   height:Math.max(30,Number($("cbTopHeight").value)||83),
+   height:Math.min(500,Math.max(30,Number($("cbTopHeight").value)||83)),
    background:$("cbTopBg").value
   };
+
   config.checkBalance.bottomBanner={
    image:await fileOrUrl("cbBottomFile","cbBottomUrl",oldB.image),
    width:Math.min(100,Math.max(10,Number($("cbBottomWidth").value)||100)),
-   height:Math.max(30,Number($("cbBottomHeight").value)||260),
+   height:Math.min(700,Math.max(30,Number($("cbBottomHeight").value)||260)),
    background:$("cbBottomBg").value
   };
-  saveConfig();
-  alert("Check Balance Banner Settings सेव हो गईं।");
- }catch(e){alert(e.message||"सेटिंग सेव नहीं हुई।")}
+
+  if(saveConfig()){
+   alert("Check Balance Banner Settings सेव हो गईं।");
+  }
+ }catch(e){
+  alert(e.message||"सेटिंग सेव नहीं हुई।");
+ }
 }
 
 async function resetCheckBalance(){
  if(!confirm("Banner Settings Reset करें?"))return;
+
  config.checkBalance.topBanner={};
  config.checkBalance.bottomBanner={};
- ["cbTopFile","cbBottomFile","cbTopUrl","cbBottomUrl"].forEach(id=>$(id).value="");
+
+ ["cbTopFile","cbBottomFile","cbTopUrl","cbBottomUrl"].forEach(id=>{
+  $(id).value="";
+ });
+
  await loadCheckBalance();
  saveConfig();
 }
@@ -842,19 +958,25 @@ async function resetCheckBalance(){
 
 async function loadQR(){
  const q=config.qr;
+
  $("qrBankName").value=q.bankName||"";
  $("qrBankLabel").value=q.bankLabel||"";
  $("qrUpiId").value=q.upiId||"";
+
  $("qrWidth").value=q.width||390;
  $("qrHeight").value=q.height||390;
  $("qrRadius").value=q.radius??35;
+
  $("qrBg").value=q.bg||"#ffffff";
  $("qrCardBg").value=q.cardBg||"#ffffff";
+
  $("liteTitle").value=q.liteTitle||"";
  $("liteSubtitle").value=q.liteSubtitle||"";
+
  $("qrLogoUrl").value=/^https?:\/\//i.test(q.bankLogo||"")?q.bankLogo:"";
  $("qrImageUrl").value=/^https?:\/\//i.test(q.image||"")?q.image:"";
  $("liteUrl").value=/^https?:\/\//i.test(q.liteImage||"")?q.liteImage:"";
+
  showPreview(await getImage(q.bankLogo),"qrLogoPreview","Bank Logo Preview");
  showPreview(await getImage(q.image),"qrImagePreview","QR Image Preview");
  showPreview(await getImage(q.liteImage),"litePreview","UPI Lite Preview");
@@ -863,28 +985,44 @@ async function loadQR(){
 async function saveQR(){
  try{
   const q=config.qr;
+
   q.bankName=$("qrBankName").value.trim();
   q.bankLabel=$("qrBankLabel").value.trim();
+
   q.bankLogo=await fileOrUrl("qrLogoFile","qrLogoUrl",q.bankLogo);
   q.image=await fileOrUrl("qrImageFile","qrImageUrl",q.image);
+
   q.upiId=$("qrUpiId").value.trim();
-  q.width=Math.max(50,Number($("qrWidth").value)||390);
-  q.height=Math.max(50,Number($("qrHeight").value)||390);
-  q.radius=Math.max(0,Number($("qrRadius").value)||0);
+
+  q.width=Math.min(800,Math.max(50,Number($("qrWidth").value)||390));
+  q.height=Math.min(800,Math.max(50,Number($("qrHeight").value)||390));
+  q.radius=Math.min(100,Math.max(0,Number($("qrRadius").value)||0));
+
   q.bg=$("qrBg").value;
   q.cardBg=$("qrCardBg").value;
+
   q.liteTitle=$("liteTitle").value.trim();
   q.liteSubtitle=$("liteSubtitle").value.trim();
+
   q.liteImage=await fileOrUrl("liteFile","liteUrl",q.liteImage);
-  saveConfig();
-  alert("QR Settings सेव हो गईं।");
- }catch(e){alert(e.message||"QR सेटिंग सेव नहीं हुई।")}
+
+  if(saveConfig()){
+   alert("QR Settings सेव हो गईं।");
+  }
+ }catch(e){
+  alert(e.message||"QR सेटिंग सेव नहीं हुई।");
+ }
 }
 
 async function resetQR(){
  if(!confirm("QR Settings Reset करें?"))return;
+
  config.qr=clone(defaultData.qr);
- ["qrLogoFile","qrImageFile","liteFile","qrLogoUrl","qrImageUrl","liteUrl"].forEach(id=>$(id).value="");
+
+ ["qrLogoFile","qrImageFile","liteFile","qrLogoUrl","qrImageUrl","liteUrl"].forEach(id=>{
+  $(id).value="";
+ });
+
  await loadQR();
  saveConfig();
 }
@@ -893,51 +1031,73 @@ async function resetQR(){
 
 function getList(){
  const v=$("groupSelect").value;
- if(v.startsWith("g_"))return config.groups[Number(v.slice(2))].buttons;
- if(v.startsWith("s_"))return config.sections;
- if(v==="navigation")return config.navigation;
+
+ if(v.startsWith("g_")){
+  const group=config.groups[Number(v.slice(2))];
+  return group?group.buttons:[];
+ }
+
+ if(v.startsWith("s_")){
+  return config.sections;
+ }
+
+ if(v==="navigation"){
+  return config.navigation;
+ }
+
  return [];
 }
 
 function setup(){
  const select=$("groupSelect");
  const previous=select.value;
+
  select.innerHTML="";
+
  config.groups.forEach((g,i)=>{
   const o=document.createElement("option");
   o.value="g_"+i;
   o.textContent=g.title;
   select.appendChild(o);
  });
+
  config.sections.forEach((g,i)=>{
   const o=document.createElement("option");
   o.value="s_"+i;
   o.textContent=g[0];
   select.appendChild(o);
  });
+
  const nav=document.createElement("option");
  nav.value="navigation";
  nav.textContent="Bottom Navigation";
  select.appendChild(nav);
- if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
+
+ if(previous&&[...select.options].some(o=>o.value===previous)){
+  select.value=previous;
+ }
+
  loadItems();
 }
 
 function loadItems(){
  const select=$("itemSelect");
  select.innerHTML="";
+
  getList().forEach((item,i)=>{
   const o=document.createElement("option");
   o.value=String(i);
   o.textContent=item[0]||"Item "+(i+1);
   select.appendChild(o);
  });
+
  if($("groupSelect").value.startsWith("g_")){
   const o=document.createElement("option");
   o.value="banner";
   o.textContent="Banner List";
   select.appendChild(o);
  }
+
  loadEditor();
  renderList();
 }
@@ -958,25 +1118,38 @@ const rangePairs=[
 ];
 
 rangePairs.forEach(([rangeId,inputId,valueId,unit])=>{
- const range=$(rangeId),input=$(inputId),value=$(valueId);
+ const range=$(rangeId);
+ const input=$(inputId);
+ const value=$(valueId);
+
  range.addEventListener("input",()=>{
   input.value=range.value;
   value.textContent=range.value+unit;
   updateDevicePreview();
  });
+
  input.addEventListener("input",()=>{
   let n=Number(input.value);
+
   if(!Number.isFinite(n))return;
+
   n=Math.max(Number(range.min),Math.min(Number(range.max),n));
+
   range.value=n;
   value.textContent=n+unit;
+
   updateDevicePreview();
  });
 });
 
 function setRange(rangeId,inputId,valueId,n,unit){
  const v=Number(n)||0;
- $(rangeId).value=Math.max(Number($(rangeId).min),Math.min(Number($(rangeId).max),v));
+
+ $(rangeId).value=Math.max(
+  Number($(rangeId).min),
+  Math.min(Number($(rangeId).max),v)
+ );
+
  $(inputId).value=v||"";
  $(valueId).textContent=v?v+unit:"Auto";
 }
@@ -985,22 +1158,36 @@ function setRange(rangeId,inputId,valueId,n,unit){
 
 async function loadEditor(){
  const v=$("itemSelect").value;
+
  currentImageId="";
  currentImageRemoved=false;
- ["itemName","itemEmoji","itemUrl","itemWidth","itemHeight","itemRadius","itemSkew","itemTextSize"].forEach(id=>$(id).value="");
+
+ [
+  "itemName","itemEmoji","itemUrl","itemWidth","itemHeight",
+  "itemRadius","itemSkew","itemTextSize"
+ ].forEach(id=>{
+  $(id).value="";
+ });
+
  $("itemFile").value="";
  $("itemTextColor").value="#333333";
  $("itemBg").value="#f1eafa";
+
  showPreview("","itemPreview");
 
  if(v==="banner"){
   const i=Number($("groupSelect").value.slice(2));
-  $("itemName").value=(config.groups[i].banners||[]).join(" | ");
+
+  if(config.groups[i]){
+   $("itemName").value=(config.groups[i].banners||[]).join(" | ");
+  }
+
   updateDevicePreview();
   return;
  }
 
  const item=selectedItem();
+
  if(!item){
   updateDevicePreview();
   return;
@@ -1008,11 +1195,13 @@ async function loadEditor(){
 
  $("itemName").value=item[0]||"";
  $("itemEmoji").value=item[1]||"";
+
  setRange("widthRange","itemWidth","widthValue",item.width||0,"px");
  setRange("heightRange","itemHeight","heightValue",item.height||0,"px");
- setRange("radiusRange","itemRadius","radiusValue",item.radius||0,"px");
+ setRange("radiusRange","itemRadius","radiusValue",item.radius??9,"px");
  setRange("skewRange","itemSkew","skewValue",item.skew||0,"°");
  setRange("textRange","itemTextSize","textValue",item.textSize||13,"px");
+
  $("itemTextColor").value=item.textColor||"#333333";
  $("itemBg").value=item.bg||"#f1eafa";
 
@@ -1025,6 +1214,7 @@ async function loadEditor(){
    showPreview(await getImage(item[2]),"itemPreview");
   }
  }
+
  updateDevicePreview();
 }
 
@@ -1033,10 +1223,13 @@ async function loadEditor(){
 $("itemFile").addEventListener("change",async e=>{
  const f=e.target.files[0];
  if(!f)return;
+
  try{
   currentImageId=await storeImage(f);
   currentImageRemoved=false;
+
   $("itemUrl").value="";
+
   showPreview(URL.createObjectURL(f),"itemPreview");
   updateDevicePreview();
  }catch(err){
@@ -1047,15 +1240,23 @@ $("itemFile").addEventListener("change",async e=>{
 $("itemUrl").addEventListener("input",()=>{
  currentImageId="";
  currentImageRemoved=false;
- if($("itemUrl").value.trim())showPreview($("itemUrl").value.trim(),"itemPreview");
+
+ if($("itemUrl").value.trim()){
+  showPreview($("itemUrl").value.trim(),"itemPreview");
+ }else{
+  showPreview("","itemPreview");
+ }
+
  updateDevicePreview();
 });
 
 function removeItemImage(){
  currentImageId="";
  currentImageRemoved=true;
+
  $("itemFile").value="";
  $("itemUrl").value="";
+
  showPreview("","itemPreview");
  updateDevicePreview();
 }
@@ -1064,23 +1265,35 @@ function removeItemImage(){
 
 async function updateDevicePreview(){
  const width=Number($("deviceSelect").value)||390;
+
  const screen=$("deviceScreen");
  screen.style.width=Math.min(width,500)+"px";
+
  $("deviceLabel").textContent=width+"px Screen Preview";
+
  const icon=$("demoIcon");
  const text=$("demoText");
+
  text.textContent=$("itemName").value||"Button Name";
  text.style.fontSize=(Number($("itemTextSize").value)||13)+"px";
  text.style.color=$("itemTextColor").value;
+
  icon.style.width=(Number($("itemWidth").value)||66)+"px";
  icon.style.height=(Number($("itemHeight").value)||43)+"px";
  icon.style.borderRadius=(Number($("itemRadius").value)||9)+"px";
  icon.style.background=$("itemBg").value;
  icon.style.transform="skew("+(Number($("itemSkew").value)||0)+"deg)";
+
  icon.innerHTML="";
+
  let src="";
- if(currentImageId)src=await getImage(currentImageId);
- else if($("itemUrl").value.trim())src=$("itemUrl").value.trim();
+
+ if(currentImageId){
+  src=await getImage(currentImageId);
+ }else if($("itemUrl").value.trim()){
+  src=$("itemUrl").value.trim();
+ }
+
  if(src){
   const img=document.createElement("img");
   img.src=src;
@@ -1088,10 +1301,13 @@ async function updateDevicePreview(){
  }else{
   icon.textContent=$("itemEmoji").value||"📱";
  }
+
  $("demoItem").style.maxWidth="100%";
 }
 
-["itemName","itemEmoji","itemTextColor","itemBg","deviceSelect"].forEach(id=>{
+[
+ "itemName","itemEmoji","itemTextColor","itemBg","deviceSelect"
+].forEach(id=>{
  $(id).addEventListener("input",updateDevicePreview);
 });
 
@@ -1099,19 +1315,33 @@ async function updateDevicePreview(){
 
 async function saveItem(){
  const v=$("itemSelect").value;
+
  if(v==="banner"){
   const i=Number($("groupSelect").value.slice(2));
-  config.groups[i].banners=$("itemName").value.split("|").map(x=>x.trim()).filter(Boolean);
-  saveConfig();
-  renderList();
-  $("saveStatus").textContent="Banner List सेव हो गई।";
+
+  if(!config.groups[i])return;
+
+  config.groups[i].banners=$("itemName").value
+   .split("|")
+   .map(x=>x.trim())
+   .filter(Boolean);
+
+  if(saveConfig()){
+   renderList();
+   $("saveStatus").textContent="Banner List सेव हो गई।";
+  }
+
   return;
  }
+
  const item=selectedItem();
  if(!item)return;
+
  item[0]=$("itemName").value.trim();
  item[1]=$("itemEmoji").value.trim();
+
  const url=$("itemUrl").value.trim();
+
  if(currentImageRemoved){
   item[2]="";
  }else if(currentImageId){
@@ -1119,13 +1349,16 @@ async function saveItem(){
  }else if(url){
   item[2]=url;
  }
+
  item.width=Number($("itemWidth").value)||0;
  item.height=Number($("itemHeight").value)||0;
  item.radius=Number($("itemRadius").value)||0;
  item.skew=Number($("itemSkew").value)||0;
  item.textSize=Number($("itemTextSize").value)||0;
+
  item.textColor=$("itemTextColor").value;
  item.bg=$("itemBg").value;
+
  if(saveConfig()){
   $("saveStatus").textContent="Item सेव हो गया।";
   renderList();
@@ -1142,21 +1375,39 @@ function addNew(){
  const type=$("addType").value;
  const name=$("newName").value.trim();
  const emoji=$("newEmoji").value.trim();
- if(!name)return alert("पहले नाम लिखें।");
+
+ if(!name){
+  alert("पहले नाम लिखें।");
+  return;
+ }
+
  if(type==="button"){
-  if(!$("groupSelect").value.startsWith("g_"))return alert("Button जोड़ने के लिए Group चुनें।");
-  config.groups[Number($("groupSelect").value.slice(2))].buttons.push([name,emoji||"✨"]);
+  if(!$("groupSelect").value.startsWith("g_")){
+   alert("Button जोड़ने के लिए Group चुनें।");
+   return;
+  }
+
+  config.groups[Number($("groupSelect").value.slice(2))]
+   .buttons.push([name,emoji||"✨"]);
  }
  else if(type==="banner"){
-  if(!$("groupSelect").value.startsWith("g_"))return alert("Banner जोड़ने के लिए Group चुनें।");
-  config.groups[Number($("groupSelect").value.slice(2))].banners.push(name);
+  if(!$("groupSelect").value.startsWith("g_")){
+   alert("Banner जोड़ने के लिए Group चुनें।");
+   return;
+  }
+
+  config.groups[Number($("groupSelect").value.slice(2))]
+   .banners.push(name);
  }
  else{
   config.sections.push([name,emoji||"✨"]);
  }
+
  saveConfig();
+
  $("newName").value="";
  $("newEmoji").value="";
+
  setup();
 }
 
@@ -1165,37 +1416,48 @@ function addNew(){
 function renderList(){
  const root=$("itemList");
  root.innerHTML="";
+
  const list=getList();
 
  list.forEach((item,i)=>{
   const row=document.createElement("div");
   row.className="item";
+
   const thumb=document.createElement("div");
   thumb.className="thumb";
   thumb.textContent=item[1]||"✨";
+
   const info=document.createElement("div");
   info.className="info";
   info.textContent=item[0]||"Unnamed";
+
   const small=document.createElement("small");
   small.textContent="Item "+(i+1);
   info.appendChild(small);
+
   const edit=document.createElement("button");
   edit.className="small";
   edit.textContent="Edit";
+
   edit.onclick=()=>{
    $("itemSelect").value=String(i);
    loadEditor();
    $("editorCard").scrollIntoView({behavior:"smooth",block:"start"});
   };
+
   const del=document.createElement("button");
   del.className="small danger";
   del.textContent="Delete";
+
   del.onclick=()=>{
    if(!confirm("क्या इसे हटाना है?"))return;
+
    list.splice(i,1);
+
    saveConfig();
    loadItems();
   };
+
   row.append(thumb,info,edit,del);
   root.appendChild(row);
  });
@@ -1203,22 +1465,28 @@ function renderList(){
  if($("groupSelect").value.startsWith("g_")){
   const row=document.createElement("div");
   row.className="item";
+
   const info=document.createElement("div");
   info.className="info";
   info.textContent="Banner List";
+
   const edit=document.createElement("button");
   edit.className="small";
   edit.textContent="Edit";
+
   edit.onclick=()=>{
    $("itemSelect").value="banner";
    loadEditor();
    $("editorCard").scrollIntoView({behavior:"smooth"});
   };
+
   row.append(info,edit);
   root.appendChild(row);
  }
 
- if(!root.children.length)root.textContent="इस Section में अभी कोई Item नहीं है।";
+ if(!root.children.length){
+  root.textContent="इस Section में अभी कोई Item नहीं है।";
+ }
 }
 
 /* SAVE AND REFRESH */
@@ -1232,10 +1500,13 @@ async function saveAll(){
 
 async function refreshData(){
  config=readConfig();
+
  setup();
+
  await loadQR();
  await loadCheckBalance();
  await renderBankAdmin();
+
  $("globalStatus").textContent="डेटा Refresh हो गया।";
 }
 
@@ -1244,10 +1515,12 @@ async function refreshData(){
 window.addEventListener("storage",event=>{
  if(event.key===KEY){
   config=readConfig();
+
   setup();
   loadQR();
   loadCheckBalance();
   renderBankAdmin();
+
   $("globalStatus").textContent="दूसरे पेज से नया डेटा आया है।";
  }
 });
